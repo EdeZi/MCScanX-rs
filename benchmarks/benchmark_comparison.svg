@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 585" width="1360" height="585">
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 12.2px; fill: #475569; }
+      .panel-title { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .axis-label { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #334155; }
+      .tick { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10.5px; fill: #475569; }
+      .xlabel-main { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0F172A; }
+      .xlabel-sub { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10px; fill: #64748B; }
+      .val { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10px; font-weight: 600; fill: #1E293B; }
+      .val-bold { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #0F172A; }
+      .badge-bg { fill: #F0FDFA; stroke: #0D9488; stroke-width: 1.1; rx: 6; }
+      .badge-main { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0F766E; }
+      .badge-sub { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 9.8px; font-weight: 600; fill: #115E59; }
+      .ram-badge-bg { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.1; rx: 6; }
+      .ram-badge-main { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #1D4ED8; }
+      .grid { stroke: #E2E8F0; stroke-width: 1; stroke-dasharray: 4 3; }
+      .axis { stroke: #334155; stroke-width: 1.25; }
+      .legend-txt { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #1E293B; }
+      .footer { font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; font-size: 10px; fill: #64748B; }
+    </style>
+    <pattern id="diagHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#64748B" />
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="3" />
+    </pattern>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1360" height="585" />
+  <text class="title" x="680" y="31" text-anchor="middle">MCScanX-rs vs MCScanX — Runtime and Peak Memory Across Diploid &amp; Polyploid Genomes</text>
+  <text class="subtitle" x="680" y="52" text-anchor="middle">Real Saccharinae datasets (64.9k to 1.53M genes, up to 66.15M BLAST hits) · CIRAD HPC (Intel Xeon, 32 CPUs) · Deterministic multithreading</text>
+  <rect x="278" y="68" width="14" height="12" rx="2.5" fill="#64748B" />
+  <text class="legend-txt" x="298" y="78">MCScanX (C++, 1t)</text>
+  <rect x="486" y="68" width="14" height="12" rx="2.5" fill="#2563EB" />
+  <text class="legend-txt" x="506" y="78">MCScanX-rs (Rust, 1t)</text>
+  <rect x="694" y="68" width="14" height="12" rx="2.5" fill="#0D9488" />
+  <text class="legend-txt" x="714" y="78">MCScanX-rs (Rust, 8t)</text>
+  <rect x="902" y="68" width="14" height="12" rx="2.5" fill="#D97706" />
+  <text class="legend-txt" x="922" y="78">MCScanX-rs (Rust, 32t)</text>
+  <text class="panel-title" x="78" y="108">A. Wall-clock execution time (log<tspan dy="3" font-size="10">10</tspan><tspan dy="-3"> scale)</tspan></text>
+  <text class="axis-label" transform="translate(24,300) rotate(-90)" text-anchor="middle">Wall-clock runtime (seconds, log scale)</text>
+  <line class="grid" x1="78" y1="455.18" x2="768" y2="455.18" />
+  <line class="axis" x1="73" y1="455.18" x2="78" y2="455.18" />
+  <text class="tick" x="69" y="459.18" text-anchor="end">0.1 s</text>
+  <line class="grid" x1="78" y1="409.54" x2="768" y2="409.54" />
+  <line class="axis" x1="73" y1="409.54" x2="78" y2="409.54" />
+  <text class="tick" x="69" y="413.54" text-anchor="end">1 s</text>
+  <line class="grid" x1="78" y1="363.9" x2="768" y2="363.9" />
+  <line class="axis" x1="73" y1="363.9" x2="78" y2="363.9" />
+  <text class="tick" x="69" y="367.9" text-anchor="end">10 s</text>
+  <line class="grid" x1="78" y1="318.26" x2="768" y2="318.26" />
+  <line class="axis" x1="73" y1="318.26" x2="78" y2="318.26" />
+  <text class="tick" x="69" y="322.26" text-anchor="end">10<tspan dy="-4" font-size="8">2</tspan><tspan dy="4"> s</tspan></text>
+  <line class="grid" x1="78" y1="272.62" x2="768" y2="272.62" />
+  <line class="axis" x1="73" y1="272.62" x2="78" y2="272.62" />
+  <text class="tick" x="69" y="276.62" text-anchor="end">10<tspan dy="-4" font-size="8">3</tspan><tspan dy="4"> s</tspan></text>
+  <line class="grid" x1="78" y1="226.97" x2="768" y2="226.97" />
+  <line class="axis" x1="73" y1="226.97" x2="78" y2="226.97" />
+  <text class="tick" x="69" y="230.97" text-anchor="end">10<tspan dy="-4" font-size="8">4</tspan><tspan dy="4"> s</tspan></text>
+  <line class="grid" x1="78" y1="181.33" x2="768" y2="181.33" />
+  <line class="axis" x1="73" y1="181.33" x2="78" y2="181.33" />
+  <text class="tick" x="69" y="185.33" text-anchor="end">10<tspan dy="-4" font-size="8">5</tspan><tspan dy="4"> s</tspan></text>
+  <line class="axis" x1="78" y1="122" x2="78" y2="478" />
+  <line class="axis" x1="78" y1="478" x2="768" y2="478" />
+  <rect x="113.5" y="401.9" width="35" height="76.1" rx="3" fill="#64748B" />
+  <text class="val-bold" x="131" y="395.9" text-anchor="middle">1.47s</text>
+  <rect x="155.5" y="455.18" width="35" height="22.82" rx="3" fill="#2563EB" />
+  <text class="val" x="173" y="449.18" text-anchor="middle">0.10s</text>
+  <rect x="197.5" y="457.27" width="35" height="20.73" rx="3" fill="#0D9488" />
+  <text class="val" x="215" y="451.27" text-anchor="middle">0.09s</text>
+  <rect x="239.5" y="457.27" width="35" height="20.73" rx="3" fill="#D97706" />
+  <text class="val-bold" x="257" y="451.27" text-anchor="middle">0.09s</text>
+  <rect class="badge-bg" x="108" y="339.9" width="172" height="38" />
+  <text class="badge-main" x="194" y="355.9" text-anchor="middle">16× faster</text>
+  <text class="badge-sub" x="194" y="370.9" text-anchor="middle">252/252 blocks (100%)</text>
+  <text class="xlabel-main" x="194" y="498" text-anchor="middle">D1: 2 diploids</text>
+  <text class="xlabel-sub" x="194" y="514" text-anchor="middle">Sb + Ruf (65k genes · 0.24M hits)</text>
+  <rect x="342.5" y="315.99" width="35" height="162.01" rx="3" fill="#64748B" />
+  <text class="val-bold" x="360" y="309.99" text-anchor="middle">112s</text>
+  <rect x="384.5" y="405.92" width="35" height="72.08" rx="3" fill="#2563EB" />
+  <text class="val" x="402" y="399.92" text-anchor="middle">1.20s</text>
+  <rect x="426.5" y="410.98" width="35" height="67.02" rx="3" fill="#0D9488" />
+  <text class="val" x="444" y="404.98" text-anchor="middle">0.93s</text>
+  <rect x="468.5" y="411.19" width="35" height="66.81" rx="3" fill="#D97706" />
+  <text class="val-bold" x="486" y="405.19" text-anchor="middle">0.92s</text>
+  <rect class="badge-bg" x="337" y="253.99" width="172" height="38" />
+  <text class="badge-main" x="423" y="269.99" text-anchor="middle">122× faster</text>
+  <text class="badge-sub" x="423" y="284.99" text-anchor="middle">12,439/12,439 blocks (100%)</text>
+  <text class="xlabel-main" x="423" y="498" text-anchor="middle">D2: 4 genomes (up to 4×)</text>
+  <text class="xlabel-sub" x="423" y="514" text-anchor="middle">Sb+Ruf+Mfl+Npx (254k genes · 2.17M hits)</text>
+  <rect x="571.5" y="186.19" width="35" height="291.81" rx="3" fill="url(#diagHatch)" stroke="#334155" stroke-width="1.2" />
+  <text class="val-bold" x="589" y="180.19" text-anchor="middle">&gt;21.7h</text>
+  <rect x="613.5" y="329.24" width="35" height="148.76" rx="3" fill="#2563EB" />
+  <text class="val" x="631" y="323.24" text-anchor="middle">57.5s</text>
+  <rect x="655.5" y="336.64" width="35" height="141.36" rx="3" fill="#0D9488" />
+  <text class="val" x="673" y="330.64" text-anchor="middle">39.6s</text>
+  <rect x="697.5" y="338.39" width="35" height="139.61" rx="3" fill="#D97706" />
+  <text class="val-bold" x="715" y="332.39" text-anchor="middle">36.2s</text>
+  <rect class="badge-bg" x="566" y="124.19" width="172" height="38" />
+  <text class="badge-main" x="652" y="140.19" text-anchor="middle">&gt;2,160× faster</text>
+  <text class="badge-sub" x="652" y="155.19" text-anchor="middle">SHA-256 identical (1t/8t/32t)</text>
+  <text class="xlabel-main" x="652" y="498" text-anchor="middle">D3: 11 polyploids (up to 12×)</text>
+  <text class="xlabel-sub" x="652" y="514" text-anchor="middle">all_11gen (1.53M genes · 66.15M hits)</text>
+  <text class="panel-title" x="862" y="108">B. Peak memory usage — MaxRSS (log<tspan dy="3" font-size="10">10</tspan><tspan dy="-3"> scale)</tspan></text>
+  <text class="axis-label" transform="translate(808,300) rotate(-90)" text-anchor="middle">Peak RAM — MaxRSS (log scale)</text>
+  <line class="grid" x1="862" y1="478" x2="1326" y2="478" />
+  <line class="axis" x1="857" y1="478" x2="862" y2="478" />
+  <text class="tick" x="853" y="482" text-anchor="end">10 MB</text>
+  <line class="grid" x1="862" y1="390.1" x2="1326" y2="390.1" />
+  <line class="axis" x1="857" y1="390.1" x2="862" y2="390.1" />
+  <text class="tick" x="853" y="394.1" text-anchor="end">100 MB</text>
+  <line class="grid" x1="862" y1="302.2" x2="1326" y2="302.2" />
+  <line class="axis" x1="857" y1="302.2" x2="862" y2="302.2" />
+  <text class="tick" x="853" y="306.2" text-anchor="end">1 GB</text>
+  <line class="grid" x1="862" y1="214.3" x2="1326" y2="214.3" />
+  <line class="axis" x1="857" y1="214.3" x2="862" y2="214.3" />
+  <text class="tick" x="853" y="218.3" text-anchor="end">10 GB</text>
+  <line class="grid" x1="862" y1="126.4" x2="1326" y2="126.4" />
+  <line class="axis" x1="857" y1="126.4" x2="862" y2="126.4" />
+  <text class="tick" x="853" y="130.4" text-anchor="end">100 GB</text>
+  <line class="axis" x1="862" y1="122" x2="862" y2="478" />
+  <line class="axis" x1="862" y1="478" x2="1326" y2="478" />
+  <rect x="892" y="414.81" width="44" height="63.19" rx="3" fill="#64748B" />
+  <text class="val-bold" x="914" y="408.81" text-anchor="middle">54 MB</text>
+  <rect x="948" y="449.33" width="44" height="28.67" rx="3" fill="#0D9488" />
+  <text class="val-bold" x="970" y="443.33" text-anchor="middle">22 MB</text>
+  <rect class="ram-badge-bg" x="888" y="368.81" width="108" height="24" />
+  <text class="ram-badge-main" x="942" y="384.81" text-anchor="middle">2.5× less RAM</text>
+  <text class="xlabel-main" x="942" y="498" text-anchor="middle">D1: 2 diploids</text>
+  <text class="xlabel-sub" x="942" y="514" text-anchor="middle">65k genes</text>
+  <rect x="1044" y="335" width="44" height="143" rx="3" fill="#64748B" />
+  <text class="val-bold" x="1066" y="329" text-anchor="middle">434 MB</text>
+  <rect x="1100" y="386.2" width="44" height="91.8" rx="3" fill="#0D9488" />
+  <text class="val-bold" x="1122" y="380.2" text-anchor="middle">113 MB</text>
+  <rect class="ram-badge-bg" x="1040" y="289" width="108" height="24" />
+  <text class="ram-badge-main" x="1094" y="305" text-anchor="middle">3.8× less RAM</text>
+  <text class="xlabel-main" x="1094" y="498" text-anchor="middle">D2: 4 genomes</text>
+  <text class="xlabel-sub" x="1094" y="514" text-anchor="middle">254k genes</text>
+  <rect x="1196" y="188.12" width="44" height="289.88" rx="3" fill="#64748B" />
+  <text class="val-bold" x="1218" y="182.12" text-anchor="middle">19.9 GB</text>
+  <rect x="1252" y="272.49" width="44" height="205.51" rx="3" fill="#0D9488" />
+  <text class="val-bold" x="1274" y="266.49" text-anchor="middle">2.2 GB</text>
+  <rect class="ram-badge-bg" x="1192" y="142.12" width="108" height="24" />
+  <text class="ram-badge-main" x="1246" y="158.12" text-anchor="middle">9.1× less RAM</text>
+  <text class="xlabel-main" x="1246" y="498" text-anchor="middle">D3: 11 polyploids</text>
+  <text class="xlabel-sub" x="1246" y="514" text-anchor="middle">1.53M genes</text>
+  <text class="xlabel-sub" x="1094" y="532" text-anchor="middle">Grey: MCScanX (1t) · Teal: MCScanX-rs (constant across 1t / 8t / 32t)</text>
+  <text class="footer" x="680" y="566" text-anchor="middle">Data: benchmarks/results/benchmark_summary.tsv · Hatched bar = Slurm job 12973674 still running at 21.7 h (lower bound) · Block equivalence verified via --legacy-evalue vs CIRAD MCScanX/2.</text>
+</svg>

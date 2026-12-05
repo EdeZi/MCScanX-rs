@@ -1,0 +1,28 @@
+[package]
+name = "mcscanx-rs"
+version = "0.1.0"
+edition = "2021"
+authors = ["Louis Grard <louis.grard@cirad.fr>"]
+description = "Drop-in multithreaded Rust reimplementation of MCScanX for fast, deterministic synteny and collinearity detection"
+license = "BSD-2-Clause"
+readme = "README.md"
+repository = "https://github.com/EdeZi/MCScanX-rs"
+keywords = ["bioinformatics", "synteny", "collinearity", "mcscanx", "genomics"]
+categories = ["science::bioinformatics", "command-line-utilities"]
+
+[lib]
+name = "mcscanx_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mcscanx-rs"
+path = "src/main.rs"
+
+[dependencies]
+# Zero external dependencies: compiles offline in seconds on HPC clusters using Rust std only.
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = false

@@ -1,0 +1,14 @@
+/target
+Cargo.lock
+*.collinearity
+*.tandem
+*.html/
+*.gff
+*.blast
+logs/
+benchmarks/data/
+benchmarks/results/*
+!benchmarks/results/benchmark_summary.tsv
+*.err
+*.out
+.DS_Store
