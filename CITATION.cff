@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "Please cite this software and the original MCScanX paper listed in references."
+type: software
+title: "MCScanX-rs: multithreaded Rust reimplementation of the MCScanX collinearity engine"
+authors:
+  - family-names: Grard
+    given-names: Louis
+version: 0.1.0
+repository-code: "https://github.com/EdeZi/MCScanX-rs"
+license: BSD-2-Clause
+references:
+  - type: article
+    title: "MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity"
+    authors:
+      - family-names: Wang
+        given-names: Y.
+      - family-names: Tang
+        given-names: H.
+      - family-names: DeBarry
+        given-names: J. D.
+      - family-names: Tan
+        given-names: X.
+      - family-names: Li
+        given-names: J.
+      - family-names: Wang
+        given-names: X.
+      - family-names: Lee
+        given-names: T.-h.
+      - family-names: Jin
+        given-names: H.
+      - family-names: Marler
+        given-names: B.
+      - family-names: Guo
+        given-names: H.
+      - family-names: Kissinger
+        given-names: J. C.
+      - family-names: Paterson
+        given-names: A. H.
+    year: 2012
+    journal: Nucleic Acids Research
+    volume: "40"
+    issue: "7"
+    start: e49
+    doi: 10.1093/nar/gkr1293

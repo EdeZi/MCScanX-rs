@@ -12,3 +12,6 @@ benchmarks/results/*
 *.err
 *.out
 .DS_Store
+/validation-runs/
+/validation-references/
+__pycache__/

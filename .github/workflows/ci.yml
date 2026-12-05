@@ -2,13 +2,14 @@ name: Rust CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/**']
   pull_request:
     branches: [main]
 
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -16,3 +17,28 @@ jobs:
         run: cargo test --verbose
       - name: Build release binary
         run: cargo build --release --verbose
+      - name: Test validation comparator and scripts
+        run: |
+          python3 -m unittest discover -s validation -p 'test_*.py' -v
+          bash -n validation/build_references.sh validation/run_cluster.slurm
+      - name: Build pinned C++ references with optimization
+        run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"
+      - name: Compare core outputs with both C++ versions
+        run: |
+          python3 validation/run_validation.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --cpp "$RUNNER_TEMP/mcscanx-references/modern/MCScanX" \
+            --cpp-legacy "$RUNNER_TEMP/mcscanx-references/legacy/MCScanX" \
+            --output "$RUNNER_TEMP/mcscanx-validation" \
+            --suite core --threads 1,4 --repeat 2 --timeout 120
+      - name: Save validation reports and build provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-reports
+          path: |
+            ${{ runner.temp }}/mcscanx-validation/
+            ${{ runner.temp }}/mcscanx-references/*.json
+            ${{ runner.temp }}/mcscanx-references/*.txt
+          if-no-files-found: warn
+          retention-days: 30
