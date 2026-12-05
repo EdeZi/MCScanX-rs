@@ -1,4 +1,5 @@
 pub mod cli;
+mod chain_order;
 pub mod dagchainer;
 pub mod io;
 pub mod msa;

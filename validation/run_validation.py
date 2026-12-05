@@ -204,6 +204,7 @@ def parse_args(argv=None):
     parser.add_argument("--repeat", type=int, default=1, help="Executions per binary/thread count and variant")
     parser.add_argument("--input-prefix", type=Path, help="Existing real PREFIX.gff and PREFIX.blast; linked, never edited")
     parser.add_argument("--full", action="store_true", help="Include tandem/HTML for real data (synthetic core already tests full mode)")
+    parser.add_argument("--stable-ties", action="store_true", help="Rust only: preserve version 0.1.0 candidate ordering")
     parser.add_argument("--suite", choices=("core", "stress"), default="core", help="Synthetic core compatibility or equal-score stress fixtures")
     parser.add_argument("--report-only", action="store_true", help="Allow upstream differences; execution/comparison errors and Rust nondeterminism still fail")
     args = parser.parse_args(argv)
@@ -288,6 +289,8 @@ def main(argv=None):
                     rust_id = f"{variant}_{mode}_rust_t{threads}_r{repetition}"
                     print(f"Running {rust_id}", flush=True)
                     rust_flags = flags + ["-t", str(threads)] + (["--legacy-evalue"] if mode == "legacy" else [])
+                    if args.stable_ties:
+                        rust_flags.append("--stable-ties")
                     rust_run = execute(args.output / "runs" / rust_id, args.rust, source, rust_flags, args.timeout, timer, full,
                                        id=rust_id, variant=variant, mode=mode, engine="rust", threads=threads, repetition=repetition)
                     report["runs"].append(rust_run)

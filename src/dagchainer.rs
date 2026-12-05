@@ -1,4 +1,4 @@
-//! Exact multithreaded port of MCScanX `filter_matches_x/y` and `dagchainer.cc`.
+//! Multithreaded MCScanX chaining with explicit candidate tie ordering.
 
 use std::cmp::Ordering;
 use std::f64::consts::LN_2;
@@ -203,12 +203,16 @@ fn print_chains(
             }
         }
 
-        high.sort_by(|a, b| {
-            b.score
-                .partial_cmp(&a.score)
-                .unwrap_or(Ordering::Equal)
-                .then_with(|| b.rc.cmp(&a.rc))
-        });
+        if params.stable_ties {
+            high.sort_by(|a, b| {
+                b.score.partial_cmp(&a.score).unwrap_or(Ordering::Equal)
+                    .then_with(|| b.rc.cmp(&a.rc))
+            });
+        } else {
+            crate::chain_order::reference_sort(&mut high, |a, b| {
+                a.score > b.score || (a.score == b.score && a.rc > b.rc)
+            });
+        }
 
         for cand in &high {
             if from[cand.sub] != -2 {

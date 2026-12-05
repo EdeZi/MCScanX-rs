@@ -17,6 +17,8 @@ jobs:
         run: cargo test --verbose
       - name: Build release binary
         run: cargo build --release --verbose
+      - name: Check GNU candidate tie ordering and heap fallback
+        run: python3 validation/check_tie_sort.py --output "$RUNNER_TEMP/tie-order"
       - name: Test validation comparator and scripts
         run: |
           python3 -m unittest discover -s validation -p 'test_*.py' -v
@@ -39,6 +41,7 @@ jobs:
           name: compatibility-reports
           path: |
             ${{ runner.temp }}/mcscanx-validation/
+            ${{ runner.temp }}/tie-order/report.json
             ${{ runner.temp }}/mcscanx-references/*.json
             ${{ runner.temp }}/mcscanx-references/*.txt
             ${{ runner.temp }}/mcscanx-references/*.tsv

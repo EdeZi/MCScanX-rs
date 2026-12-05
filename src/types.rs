@@ -100,6 +100,8 @@ pub struct Params {
     pub cutoff_score: i32,
     pub threads: usize,
     pub legacy_evalue: bool,
+    /// Preserve the candidate tie order used by MCScanX-rs 0.1.0.
+    pub stable_ties: bool,
 }
 
 impl Default for Params {
@@ -122,6 +124,7 @@ impl Default for Params {
             cutoff_score: match_score * match_size,
             threads: default_threads,
             legacy_evalue: false,
+            stable_ties: false,
         }
     }
 }

@@ -17,7 +17,8 @@ pub fn print_help(prog: &str) {
          \x20-a  only builds the pairwise blocks (.collinearity file)\n\
          \x20-b  patterns of collinear blocks. 0:intra- and inter-species (default); 1:intra-species; 2:inter-species\n\
          \x20-t  THREADS, number of worker threads (default: available CPUs = {})\n\
-         \x20--legacy-evalue  reproduce pre-Dec-2024 MCScanX e-value (before PR #77 fix) bit-for-bit\n\
+         \x20--legacy-evalue  use the pre-Dec-2024 E-value calculation (before PR #77)\n\
+         \x20--stable-ties  use MCScanX-rs 0.1.0 candidate ordering (default: GNU reference ordering)\n\
          \x20-v  print version and exit\n\
          \x20-h  print this help page",
         prog,
@@ -66,6 +67,11 @@ where
         }
         if arg == "--legacy-evalue" {
             params.legacy_evalue = true;
+            i += 1;
+            continue;
+        }
+        if arg == "--stable-ties" {
+            params.stable_ties = true;
             i += 1;
             continue;
         }
