@@ -26,6 +26,14 @@ jobs:
           bash -n validation/run_cluster.slurm
       - name: Build pinned C++ references with optimization
         run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"
+      - name: Build stable-sort diagnostic controls and test competing chains
+        run: |
+          python3 validation/build_stable_references.py --references "$RUNNER_TEMP/mcscanx-references" --output "$RUNNER_TEMP/stable-controls"
+          python3 validation/check_chain_ties.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --references "$RUNNER_TEMP/mcscanx-references" \
+            --stable-references "$RUNNER_TEMP/stable-controls" \
+            --output "$RUNNER_TEMP/chain-ties"
       - name: Compare core outputs with both C++ versions
         run: |
           python3 validation/run_validation.py \
@@ -42,6 +50,10 @@ jobs:
           path: |
             ${{ runner.temp }}/mcscanx-validation/
             ${{ runner.temp }}/tie-order/report.json
+            ${{ runner.temp }}/chain-ties/
+            ${{ runner.temp }}/stable-controls/*/source-provenance.json
+            ${{ runner.temp }}/stable-controls/*/command.txt
+            ${{ runner.temp }}/stable-controls/*/build.log
             ${{ runner.temp }}/mcscanx-references/*.json
             ${{ runner.temp }}/mcscanx-references/*.txt
             ${{ runner.temp }}/mcscanx-references/*.tsv

@@ -50,7 +50,7 @@ def binary_info(path):
     if (source / ".git").exists():
         info["upstream_commit"] = capture(["git", "rev-parse", "HEAD"], source)
         info["upstream_status"] = capture(["git", "status", "--porcelain"], source)
-    for name in ("command.txt", "build.log"):
+    for name in ("command.txt", "build.log", "source-provenance.json"):
         metadata = path.parent / name
         if metadata.is_file():
             info[name] = metadata.read_text(encoding="utf-8", errors="replace")
