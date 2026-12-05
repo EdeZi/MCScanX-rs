@@ -20,7 +20,8 @@ jobs:
       - name: Test validation comparator and scripts
         run: |
           python3 -m unittest discover -s validation -p 'test_*.py' -v
-          bash -n validation/build_references.sh validation/run_cluster.slurm
+          bash -n validation/build_references.sh
+          bash -n validation/run_cluster.slurm
       - name: Build pinned C++ references with optimization
         run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"
       - name: Compare core outputs with both C++ versions
@@ -40,5 +41,8 @@ jobs:
             ${{ runner.temp }}/mcscanx-validation/
             ${{ runner.temp }}/mcscanx-references/*.json
             ${{ runner.temp }}/mcscanx-references/*.txt
+            ${{ runner.temp }}/mcscanx-references/*.tsv
+            ${{ runner.temp }}/mcscanx-references/*/command.txt
+            ${{ runner.temp }}/mcscanx-references/*/build.log
           if-no-files-found: warn
           retention-days: 30

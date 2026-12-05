@@ -262,6 +262,8 @@ def main(argv=None):
         "invocation": [sys.executable] + sys.argv,
         "options": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
         "environment": {"platform": platform.platform(), "python": sys.version, "hostname": platform.node(),
+                        "rustc": capture(["rustc", "--version", "--verbose"]),
+                        "cargo": capture(["cargo", "--version"]),
                         "cpu_count": os.cpu_count(), "locale": "C", "gnu_time": timer,
                         "slurm": {key: os.environ[key] for key in ("SLURM_JOB_ID", "SLURM_CPUS_PER_TASK", "SLURM_MEM_PER_NODE") if key in os.environ}},
         "rust_repository": {"path": str(repo), "commit": capture(["git", "rev-parse", "HEAD"], repo),

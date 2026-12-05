@@ -79,3 +79,5 @@ Results are under `validation-runs/JOB_ID/`: `synthetic-core/`, `synthetic-ties/
 ## Continuous integration
 
 GitHub Actions runs Rust tests, a release build, comparator unit tests, shell syntax checks, builds both pinned C++ references and runs the strict synthetic core comparison. Reports are uploaded as `compatibility-reports`, including when comparison fails. Larger real-data and equal-score stress runs remain explicit cluster checks. A green run describes the tested commit and fixtures only.
+
+The [first differential CI run](https://github.com/EdeZi/MCScanX-rs/actions/runs/47514951611) on 2026-12-05 passed on commit `624f9d66e891d4a6324458c391b75e800385641d`: 60 executions, no execution or comparison errors, no upstream differences and no Rust byte nondeterminism across 1 and 4 threads, with two repetitions. The 5 existing Rust tests and 12 comparator tests also passed. D1/D2 and the equal-score stress suite are not results of that run.
