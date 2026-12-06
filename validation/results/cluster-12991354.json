@@ -1,0 +1,585 @@
+{
+  "job_id": "12991354",
+  "rust_commit": "a8179e9f704a2500c6c469f8e28aa6151679c77d",
+  "scope": "Before candidate-order correction: MCScanX-rs 0.1.0; real datasets pairwise only.",
+  "compiler": "g++ (GCC) 14.3.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)\nbinary: rustc\ncommit-hash: ed61e7d7e242494fb7057f2657300d9e77bb4fcb\ncommit-date: 2025-11-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.91.1\nLLVM version: 21.1.2",
+  "slurm": {
+    "SLURM_CPUS_PER_TASK": "8",
+    "SLURM_JOB_ID": "12991354",
+    "SLURM_MEM_PER_NODE": "32768"
+  },
+  "binaries": {
+    "legacy": {
+      "sha256": "4ddbc45b681df95fb6db64c9fe0a51d7af384fa8e7b0a4a110ebd69754c16728",
+      "upstream_commit": "94745c45bbb5cbde2c8b37aeaaf53df319f066f1"
+    },
+    "modern": {
+      "sha256": "71d00f6b8dfa73455006637bbce597182264ac6e7a30778f17d3ddf8a6f843d3",
+      "upstream_commit": "0956cb8f900c152e2be8ba3196829e50ab454b94"
+    },
+    "rust": {
+      "sha256": "b3afa3cd3b0077fbf6d9782aa9a7b750f4ca3f41de24173e2ea476b7e25ce91d"
+    }
+  },
+  "campaigns": {
+    "synthetic-core": {
+      "report_sha256": "e0cb11f8d25c1f5015d6430266b36c2c983a2048f95c91f50d09138c331d2af2",
+      "started_utc": "2026-12-05T11:52:27.001696+00:00",
+      "finished_utc": "2026-12-05T11:52:29.333946+00:00",
+      "input_sha256": {
+        ".blast": "d3d4009b1f37744d0c4ff57fc74f2ab42d1db45cdb6d6f698346c17ad26930ec",
+        ".gff": "9bbd0090043506081e5793b128572c71213de7c82455989b61aa1d95a4435785"
+      },
+      "inputs_unchanged": true,
+      "summary": {
+        "comparison_errors": 0,
+        "execution_errors": 0,
+        "failed_comparisons": 0,
+        "passed": true,
+        "runs": 90,
+        "rust_nondeterminism": 0
+      },
+      "comparison_counts": {
+        "total": 110,
+        "upstream": 60,
+        "determinism": 50
+      },
+      "modes": {}
+    },
+    "synthetic-ties": {
+      "report_sha256": "f6ff282fd9219094c30e14fcbb2770dbc41e6f59445aa62f464a4043c8cd7c87",
+      "started_utc": "2026-12-05T11:52:29.490163+00:00",
+      "finished_utc": "2026-12-05T11:52:30.524339+00:00",
+      "input_sha256": {
+        ".blast": "702151f47bfdc866d5e562c75112b5d408a001bee65fc82290f984d2a06b2d1b",
+        ".gff": "9bbd0090043506081e5793b128572c71213de7c82455989b61aa1d95a4435785"
+      },
+      "inputs_unchanged": true,
+      "summary": {
+        "comparison_errors": 0,
+        "execution_errors": 0,
+        "failed_comparisons": 0,
+        "passed": true,
+        "runs": 36,
+        "rust_nondeterminism": 0
+      },
+      "comparison_counts": {
+        "total": 44,
+        "upstream": 24,
+        "determinism": 20
+      },
+      "modes": {}
+    },
+    "dataset-1": {
+      "report_sha256": "b27c0e9178f3fcfddfae51be0cf26bbd2e2a6d899ee36445d115db3c6d3a23e3",
+      "started_utc": "2026-12-05T11:52:30.641807+00:00",
+      "finished_utc": "2026-12-05T11:52:39.993878+00:00",
+      "input_sha256": {
+        ".blast": "070a44c27293604da40e3bccebdded7e5118370650b9bc92d9cff2eb3687956e",
+        ".gff": "6895122711b1e7ed18cf7e7473e41c5f2959e96108cb29c0427dbfda9f67a95b"
+      },
+      "inputs_unchanged": true,
+      "summary": {
+        "comparison_errors": 0,
+        "execution_errors": 0,
+        "failed_comparisons": 12,
+        "passed": false,
+        "runs": 18,
+        "rust_nondeterminism": 0
+      },
+      "comparison_counts": {
+        "total": 22,
+        "upstream": 12,
+        "determinism": 10
+      },
+      "modes": {
+        "modern": {
+          "collinearity": {
+            "byte_identical": false,
+            "candidate": {
+              "anchor_occurrences": 19642,
+              "blocks": 226,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 64852,
+                "collinear_genes": 35501,
+                "percentage": 54.74
+              }
+            },
+            "reference": {
+              "anchor_occurrences": 19642,
+              "blocks": 226,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 64852,
+                "collinear_genes": 35501,
+                "percentage": 54.74
+              }
+            }
+          },
+          "differences": [
+            {
+              "kind": "block_membership",
+              "missing_blocks": 4,
+              "extra_blocks": 4
+            }
+          ],
+          "timings": [
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 0.56,
+              "max_rss_kib": 55232
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 0.11,
+              "max_rss_kib": 21600
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 1,
+              "seconds": 0.1,
+              "max_rss_kib": 20856
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 0.56,
+              "max_rss_kib": 55680
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 0.11,
+              "max_rss_kib": 21700
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 2,
+              "seconds": 0.09,
+              "max_rss_kib": 21588
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 0.57,
+              "max_rss_kib": 55196
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 0.12,
+              "max_rss_kib": 21572
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 3,
+              "seconds": 0.1,
+              "max_rss_kib": 21688
+            }
+          ]
+        },
+        "legacy": {
+          "collinearity": {
+            "byte_identical": false,
+            "candidate": {
+              "anchor_occurrences": 19812,
+              "blocks": 252,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 64852,
+                "collinear_genes": 35655,
+                "percentage": 54.98
+              }
+            },
+            "reference": {
+              "anchor_occurrences": 19812,
+              "blocks": 252,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 64852,
+                "collinear_genes": 35655,
+                "percentage": 54.98
+              }
+            }
+          },
+          "differences": [
+            {
+              "kind": "block_membership",
+              "missing_blocks": 4,
+              "extra_blocks": 4
+            }
+          ],
+          "timings": [
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 0.56,
+              "max_rss_kib": 55684
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 0.13,
+              "max_rss_kib": 21828
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 1,
+              "seconds": 0.11,
+              "max_rss_kib": 21656
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 0.58,
+              "max_rss_kib": 55228
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 0.11,
+              "max_rss_kib": 21532
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 2,
+              "seconds": 0.09,
+              "max_rss_kib": 21504
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 0.54,
+              "max_rss_kib": 55912
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 0.1,
+              "max_rss_kib": 21616
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 3,
+              "seconds": 0.09,
+              "max_rss_kib": 22232
+            }
+          ]
+        }
+      }
+    },
+    "dataset-2": {
+      "report_sha256": "d42495f36b392520017a00b42488cb8f8dd6e09586264110dc513ad9b1a5d0ad",
+      "started_utc": "2026-12-05T11:52:40.123748+00:00",
+      "finished_utc": "2026-12-05T11:56:52.682500+00:00",
+      "input_sha256": {
+        ".blast": "024533b54bd818f80107cd94f6b21f78e8d5f85a58c7afe5cf2702d829ae9cf9",
+        ".gff": "d92f78f656d32fa796e61cdf30307e584af5c0eaa8b13e16cf9722ebf524022d"
+      },
+      "inputs_unchanged": true,
+      "summary": {
+        "comparison_errors": 0,
+        "execution_errors": 0,
+        "failed_comparisons": 12,
+        "passed": false,
+        "runs": 18,
+        "rust_nondeterminism": 0
+      },
+      "comparison_counts": {
+        "total": 22,
+        "upstream": 12,
+        "determinism": 10
+      },
+      "modes": {
+        "modern": {
+          "collinearity": {
+            "byte_identical": false,
+            "candidate": {
+              "anchor_occurrences": 440889,
+              "blocks": 11970,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 253681,
+                "collinear_genes": 170755,
+                "percentage": 67.31
+              }
+            },
+            "reference": {
+              "anchor_occurrences": 440889,
+              "blocks": 11970,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 253681,
+                "collinear_genes": 170754,
+                "percentage": 67.31
+              }
+            }
+          },
+          "differences": [
+            {
+              "kind": "statistics"
+            },
+            {
+              "kind": "block_membership",
+              "missing_blocks": 109,
+              "extra_blocks": 109
+            },
+            {
+              "kind": "anchor_multiset",
+              "missing_occurrences": 39,
+              "extra_occurrences": 39
+            }
+          ],
+          "timings": [
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 23.35,
+              "max_rss_kib": 414564
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 1.46,
+              "max_rss_kib": 116140
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 1,
+              "seconds": 1.08,
+              "max_rss_kib": 115112
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 25.75,
+              "max_rss_kib": 413024
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 1.25,
+              "max_rss_kib": 115112
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 2,
+              "seconds": 1.02,
+              "max_rss_kib": 116140
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 24.23,
+              "max_rss_kib": 413084
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 1.24,
+              "max_rss_kib": 116140
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 3,
+              "seconds": 1.11,
+              "max_rss_kib": 116140
+            }
+          ]
+        },
+        "legacy": {
+          "collinearity": {
+            "byte_identical": false,
+            "candidate": {
+              "anchor_occurrences": 443725,
+              "blocks": 12439,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 253681,
+                "collinear_genes": 171192,
+                "percentage": 67.48
+              }
+            },
+            "reference": {
+              "anchor_occurrences": 443725,
+              "blocks": 12439,
+              "parameters": {
+                "E_VALUE": 0.00001,
+                "GAP_PENALTY": -1,
+                "MATCH_SCORE": 50,
+                "MATCH_SIZE": 5,
+                "MAX GAPS": 25,
+                "OVERLAP_WINDOW": 5
+              },
+              "statistics": {
+                "all_genes": 253681,
+                "collinear_genes": 171191,
+                "percentage": 67.48
+              }
+            }
+          },
+          "differences": [
+            {
+              "kind": "statistics"
+            },
+            {
+              "kind": "block_membership",
+              "missing_blocks": 111,
+              "extra_blocks": 111
+            },
+            {
+              "kind": "anchor_multiset",
+              "missing_occurrences": 37,
+              "extra_occurrences": 37
+            }
+          ],
+          "timings": [
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 25.5,
+              "max_rss_kib": 411544
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 1,
+              "seconds": 1.2,
+              "max_rss_kib": 115108
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 1,
+              "seconds": 0.96,
+              "max_rss_kib": 116156
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 23.2,
+              "max_rss_kib": 414564
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 2,
+              "seconds": 1.25,
+              "max_rss_kib": 115112
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 2,
+              "seconds": 0.99,
+              "max_rss_kib": 116136
+            },
+            {
+              "engine": "cpp",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 24.08,
+              "max_rss_kib": 412848
+            },
+            {
+              "engine": "rust",
+              "threads": 1,
+              "repetition": 3,
+              "seconds": 1.23,
+              "max_rss_kib": 116140
+            },
+            {
+              "engine": "rust",
+              "threads": 8,
+              "repetition": 3,
+              "seconds": 0.92,
+              "max_rss_kib": 115112
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -32,7 +32,7 @@ Reference and report directories must be new. For another campaign, choose new n
 
 ## What is compared
 
-The core suite generates forward and reverse blocks, intra-species and self comparisons, a short internal gap, reciprocal hits and tandem hits. It exercises pairwise and full modes, intra/inter-species filtering and a non-default parameter combination. `--suite stress` adds competing equal-score anchors to expose tie-breaking differences. These fixtures are intentionally small; they do not cover every edge case.
+The core suite generates forward and reverse blocks, intra-species and self comparisons, a short internal gap, reciprocal hits and tandem hits. It exercises pairwise and full modes, intra/inter-species filtering and a non-default parameter combination. `--suite stress` adds equal-score anchors but did not distinguish 0.1.0 from C++ in the first cluster campaign. The separate `check_chain_ties.py` regression deliberately distinguishes their candidate ordering. These fixtures do not cover every edge case.
 
 For each mode and repetition, the runner executes the matching C++ binary and Rust with the requested thread counts (always including one thread). Rust results are also compared with the first single-thread run of the same mode and variant. Each execution uses a separate directory and a short relative input prefix, avoiding the upstream fixed-size filename buffer.
 
@@ -58,13 +58,14 @@ The parser streams the source files, but retains parsed anchors and block signat
 
 The job requests 8 CPUs, 32 GB and 48 hours on `cpu-dedicated`, account `dedicated-cpu@cirad-normal`. It loads `io-local`, `GCC/14.3.0`, `Rust/1.91.1-GCCcore-14.3.0` and `Python/3.13.5-GCCcore-14.3.0`. Adapt the account and modules if your allocation differs.
 
-From a network-enabled login node, prepare a separate checkout inside the existing project directory. This leaves the historical source tree and datasets in place:
+From a network-enabled login node, update the validation checkout inside the existing project directory. This leaves the historical source tree and datasets in place:
 
 ```bash
 base=/home/grardl/scratch_grardl/MCScanX-rs
 repo="$base/repository"
-git clone https://github.com/EdeZi/MCScanX-rs.git "$repo"
+# First use only: git clone https://github.com/EdeZi/MCScanX-rs.git "$repo"
 cd "$repo"
+git pull --ff-only
 refs="$PWD/validation-references/$(date +%Y%m%d-%H%M%S)"
 bash validation/build_references.sh --fetch-only "$refs"
 sbatch validation/run_cluster.slurm "$refs" \
@@ -72,12 +73,28 @@ sbatch validation/run_cluster.slurm "$refs" \
   "$base/benchmarks/data/D2_4gen_mcscanx"
 ```
 
-If that checkout already exists, use `cd "$repo"` and `git pull --ff-only` instead of cloning again. Prepare a fresh reference directory for each submission. Compilation runs on the allocated compute node, offline. The job runs the core and equal-score suites, then D1 and D2, with three repetitions at 1 and 8 Rust threads and a two-hour limit per execution. It continues after a difference so that later datasets still produce reports.
+Prepare a fresh reference directory for each submission. Compilation runs on the allocated compute node, offline. The job runs the permutation and competing-chain checks, core and equal-score suites, then D1 and D2 in two configurations: default Rust against unmodified C++, and `--stable-ties` against the stable-sort C++ control. Each real-data configuration uses three repetitions at 1 and 8 Rust threads, with a two-hour limit per execution. It continues after a difference so that later datasets still produce reports.
 
-Results are under `validation-runs/JOB_ID/`: `synthetic-core/`, `synthetic-ties/`, `dataset-1/` and `dataset-2/`. Check `exit-status.tsv` and each `report.json`; a Slurm failure with status 1 may mean a detected compatibility difference rather than a crash. Status 2 indicates an error that needs investigation. The standard Slurm output and error files are `validation-JOB_ID.out` and `validation-JOB_ID.err`.
+Results are under `validation-runs/JOB_ID/`: `tie-order/`, `chain-ties/`, `synthetic-core/`, `synthetic-ties/`, `dataset-N/`, `dataset-N-stable-control/`, and `dataset-N-diagnosis.json`. The latter compares the C++ outputs across the single changed sort and reports whether both matched configurations pass. Check `exit-status.tsv` and each `report.json`; a Slurm failure with status 1 may mean a detected compatibility difference rather than a crash. Status 2 indicates an execution/input/comparison error in the runner. Setup errors stop the job. The standard logs are `validation-JOB_ID.out` and `validation-JOB_ID.err`.
+
+## Candidate-order diagnostics
+
+The original C++ comparator orders candidate chains by score and anti-diagonal position, without breaking remaining ties. Version 0.1.0 used a stable sort; GNU `std::sort` permutes those ties. Greedy extraction can then choose different competing anchors. The corrected default fixes the tested GNU profile explicitly in safe Rust (median-of-three introsort, threshold 16, heap fallback and insertion completion), without a runtime C++ dependency. [GNU libstdc++ implementation reference](https://gcc.gnu.org/onlinedocs/gcc-14.2.0/libstdc%2B%2B/api/a00428_source.html). C++ does not guarantee that another standard library or future version uses the same permutation.
+
+Three independent checks are used:
+
+1. `check_tie_sort.py` compares full candidate-ID permutations against the installed GNU C++ library: 480 arrays / 329,827 candidates for sorting and again for the heap path. Compiler and library versions are recorded; a mismatch fails.
+2. `check_chain_ties.py` constructs forward/reverse chains sharing a trunk and competing for equal-score endpoints. Default Rust must match unmodified C++; old Rust ordering must match a C++ control using `stable_sort`; the old ordering must also differ from unmodified C++ on at least one case. Full output is checked on one fixture, and thread determinism on all fixtures.
+3. D1/D2 are run against both matched configurations. `summarize_diagnostic.py` compares the original and modified C++ outputs, verifies input and binary provenance, and preserves failures. If both configurations agree with their respective C++ control while the C++ outputs differ, the single sort change explains an observed discrepancy on that input. If either configuration fails, remaining differences stay unresolved.
+
+`build_stable_references.py` copies clean pinned sources into a new control directory and changes exactly one statement in `dagchainer.cc`: `sort (high.begin(), high.end(), Descending_Score);` becomes `stable_sort (...)`. It records the exact replacement and source hashes. These are explicitly **modified diagnostic controls**, not upstream releases; the primary compatibility test always uses unmodified C++.
+
+`--stable-ties` affects candidate ordering only and can be combined with either E-value mode. No benchmark inputs, historical results or figures are edited by these scripts.
 
 ## Continuous integration
 
-GitHub Actions runs Rust tests, a release build, comparator unit tests, shell syntax checks, builds both pinned C++ references and runs the strict synthetic core comparison. Reports are uploaded as `compatibility-reports`, including when comparison fails. Larger real-data and equal-score stress runs remain explicit cluster checks. A green run describes the tested commit and fixtures only.
+GitHub Actions runs Rust tests, a release build, comparator unit tests, shell syntax checks, candidate permutation tests, strict core comparisons and the discriminating competing-chain regression against both reference versions. It also exercises the diagnostic report on a generated input. Reports are uploaded as `compatibility-reports`, including when comparison fails. Real datasets remain explicit cluster checks. A green run describes the tested commit and fixtures only.
 
 The [first differential CI run](https://github.com/EdeZi/MCScanX-rs/actions/runs/47514951611) on 2026-12-05 passed on commit `624f9d66e891d4a6324458c391b75e800385641d`: 60 executions, no execution or comparison errors, no upstream differences and no Rust byte nondeterminism across 1 and 4 threads, with two repetitions. The 5 existing Rust tests and 12 comparator tests also passed. D1/D2 and the equal-score stress suite are not results of that run.
+
+The [candidate-order regression run](https://github.com/EdeZi/MCScanX-rs/actions/runs/47518994255) on commit `26346ecf1bc5dce3eb15db0ebee8e61d8fe5712f` passed all 960 permutation comparisons, 7 Rust tests, 12 comparator tests, the 60-execution core campaign and the 30-execution competing-chain regression. All 18 required comparisons passed; all 6 negative controls detected an old-order discrepancy. This establishes the correction's effect on those synthetic cases. The [preceding cluster campaign](results/cluster-12991354.md) concerns 0.1.0; corrected D1/D2 validation is pending.

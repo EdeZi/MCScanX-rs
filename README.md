@@ -4,6 +4,9 @@
 
 [![License: BSD-2-Clause](https://img.shields.io/badge/License-BSD%202--Clause-blue.svg)](LICENSE)
 [![Rust: std only](https://img.shields.io/badge/Rust-pure%20std%20(0%20deps)-orange.svg)](Cargo.toml)
+[![Rust CI](https://github.com/EdeZi/MCScanX-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/EdeZi/MCScanX-rs/actions/workflows/ci.yml)
+
+**Current status: `0.2.0-rc.1`.** The candidate-order correction passes synthetic comparisons with pinned C++ references, including cases that failed with the previous ordering. Validation of the corrected version on D1/D2 is pending. See the [changelog](CHANGELOG.md), [recorded cluster results](validation/results/cluster-12991354.md) and [reproduction commands](validation/README.md).
 
 ---
 
@@ -24,7 +27,7 @@
 
 The published runtime gains reflect these implementation changes together with compiler settings and parallelism; they do not isolate an effect of the Rust language. Similar data-structure and scheduling optimizations are possible in C++. For example, the historical D2 legacy run improves from `112.14 s` in C++ to `1.26 s` in Rust with one thread (about `89×`), then to `0.93 s` with 32 threads (about `1.35×` additional speedup).
 
-> **Scope and provenance:** MCScanX-rs is an independent implementation by Louis Grard, developed with AI assistance (Google Gemini), based on the algorithm and C++ source of [Wang et al.'s MCScanX](https://github.com/wyp1125/MCScanX). It is not an official upstream Rust release or a port of the entire MCScanX toolkit. Exact output equivalence has not been established; known differences and the validation scope are documented below.
+> **Scope and provenance:** MCScanX-rs is an independent implementation by Louis Grard, developed with AI assistance (Google Gemini; subsequent validation and corrections with OpenAI Codex), based on the algorithm and C++ source of [Wang et al.'s MCScanX](https://github.com/wyp1125/MCScanX). It is not an official upstream Rust release or a port of the entire MCScanX toolkit. General output equivalence has not been established; known differences and the validation scope are documented below.
 
 ## Capabilities and compatibility
 
@@ -79,8 +82,11 @@ mcscanx-rs -t 16 /path/to/prefix
 | `-b` | `0` | `0`: intra + inter-species, `1`: intra-species, `2`: inter-species |
 | **`-t`** | auto CPUs | **Number of worker threads (new in MCScanX-rs)** |
 | **`--legacy-evalue`** | `false` | **Use the older E-value calculation from before upstream PR #77; this does not guarantee identical outputs** |
+| **`--stable-ties`** | `false` | **Use the stable candidate ordering of MCScanX-rs 0.1.0; default uses a fixed GNU reference profile** |
 
-**E-value modes:** upstream [PR #77](https://github.com/wyp1125/MCScanX/pull/77) (December 2024, commit `8028209`) corrected comparisons between gene indices and base-pair coordinates in `dagchainer.cc`. MCScanX-rs uses the corrected coordinate calculation by default. `--legacy-evalue` selects the older calculation for comparison with older implementations. Neither mode guarantees identical chains, numeric values or files: tied candidate chains can be ordered differently by the C++ and Rust implementations.
+**E-value modes:** upstream [PR #77](https://github.com/wyp1125/MCScanX/pull/77) (December 2024, commit `8028209`) corrected comparisons between gene indices and base-pair coordinates in `dagchainer.cc`. MCScanX-rs uses the corrected coordinate calculation by default. `--legacy-evalue` selects the older calculation for comparison with older implementations. Neither mode guarantees identical chains, numeric values or files for every input.
+
+**Candidate ordering:** version `0.2.0-rc.1` replaces the previous stable sort with an explicit permutation matching the tested GNU libstdc++ sorting profile. The C++ standard does not prescribe tie order, so this targets a defined reference implementation rather than every possible C++ build. Use `--stable-ties` to replay the old Rust ordering, combined with `--legacy-evalue` if the original run used that option. The [validation guide](validation/README.md#candidate-order-diagnostics) explains the independent controls.
 
 New differential runs use these explicit upstream references:
 
@@ -119,10 +125,14 @@ The original benchmark compared MCScanX-rs with the cluster's `MCScanX/2` instal
 
 1. **Determinism within the recorded runs.** SHA-256 values match across `1`, `8` and `32` threads for default mode on D1, D2 and D3, and for legacy mode on D1 and D2. D3 legacy has matching `8`- and `32`-thread results; a one-thread legacy run is not present in the summary. These observations concern Rust output across thread counts, not equivalence to C++ or every possible input.
 2. **Similar counts, with known differences.** Legacy D1 reports `252 / 252` blocks and `35 655 / 35 655` collinear genes, but its Rust and C++ SHA-256 values differ. Legacy D2 reports `12 439 / 12 439` blocks and `171 192 / 171 193` collinear genes, also with different SHA-256 values. Matching totals do not prove that the same anchors form the same blocks.
-3. **Tie handling needs explicit comparison.** The Rust chain-candidate sort is stable; the corresponding C++ `std::sort` is not. Candidates equal under the score and anti-diagonal ordering can therefore lead to different chosen chains. This is a plausible source of discrepancies, not a demonstrated explanation for every differing line or the D2 gene-count difference.
+3. **Historical tie handling differed.** Version 0.1.0 used a stable candidate sort; the corresponding GNU C++ `std::sort` does not preserve equal-key order. Version `0.2.0-rc.1` corrects this difference for the tested GNU profile. Competing-chain tests demonstrate its effect on synthetic inputs; the real-data effect still needs the diagnostic cluster run.
 4. **Default and legacy calculations must be compared separately.** The upstream coordinate correction can change significance filtering and block counts. A comparison of Rust default mode against a historical C++ binary using the older calculation does not isolate implementation differences.
 
 Before claiming output parity, compare block contents and orientation, ordered anchor pairs, scores and E-values, as well as tandem and HTML output in full mode. The [validation guide](validation/README.md) describes the pinned differential runner and the Slurm preparation for longer cluster runs. Keep new validation outputs separate from the historical benchmark files. Record both compiler versions and optimization flags when measuring speed; the historical data do not establish how the C++ binary was optimized.
+
+### Pinned, optimized C++ comparison (2026-12-05)
+
+The [subsequent cluster campaign](validation/results/cluster-12991354.md) tested version 0.1.0 against pinned C++ sources compiled with `-O3`, with three repetitions. Rust was deterministic in all 90 thread/repetition comparisons. Real outputs differed in 4 blocks on D1 and 109/111 blocks on D2 (modern/legacy), despite equal block counts. On D2, median Rust timings were about **19× faster with one thread** and **22–25× faster with eight threads**. These measurements concern the preceding version and differing outputs; corrected-version timings and compatibility are pending.
 
 ---
 
@@ -132,7 +142,7 @@ If you use MCScanX-rs in a publication, please cite the original MCScanX paper a
 
 - **Original algorithm:** Wang Y., Tang H., DeBarry J. D., Tan X., Li J., Wang X., Lee T.-h., Jin H., Marler B., Guo H., Kissinger J. C., Paterson A. H. (2012). *MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity.* **Nucleic Acids Research**, 40(7):e49. [doi:10.1093/nar/gkr1293](https://doi.org/10.1093/nar/gkr1293).
 - **Original source code:** [wyp1125/MCScanX](https://github.com/wyp1125/MCScanX); include the relevant pinned commit when reporting a comparison.
-- **MCScanX-rs implementation:** Grard L. (2026). *MCScanX-rs: multithreaded Rust reimplementation of the MCScanX collinearity engine*, version 0.1.0. [EdeZi/MCScanX-rs](https://github.com/EdeZi/MCScanX-rs).
+- **MCScanX-rs implementation:** Grard L. (2026). *MCScanX-rs: multithreaded Rust reimplementation of the MCScanX collinearity engine*, version 0.2.0-rc.1. [EdeZi/MCScanX-rs](https://github.com/EdeZi/MCScanX-rs). Cite the actual version or commit used in your analysis.
 
 ---
 

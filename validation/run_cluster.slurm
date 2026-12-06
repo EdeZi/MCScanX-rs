@@ -25,30 +25,42 @@ references=$(realpath "$1")
 shift
 threads=${SLURM_CPUS_PER_TASK:-8}
 run_root="$PWD/validation-runs/${SLURM_JOB_ID}"
-mkdir -p "$run_root"
+mkdir -p "$(dirname "$run_root")"
+mkdir "$run_root"
 module list > "$run_root/modules.txt" 2>&1
 git rev-parse HEAD > "$run_root/rust-commit.txt"
 git status --porcelain > "$run_root/rust-working-tree.txt"
 
-cargo test --offline
-cargo build --release --offline
-bash validation/build_references.sh --offline "$references"
+cargo test --offline || exit 2
+cargo build --release --offline || exit 2
+python3 -m unittest discover -s validation -p 'test_*.py' -v || exit 2
+bash validation/build_references.sh --offline "$references" || exit 2
+python3 validation/build_stable_references.py --references "$references" --output "$run_root/stable-controls" || exit 2
 
 common=(--rust "$PWD/target/release/mcscanx-rs"
         --cpp "$references/modern/MCScanX"
         --cpp-legacy "$references/legacy/MCScanX"
         --threads "1,$threads" --repeat 3 --timeout 7200)
 status=0
-run_case() {
+record() {
     local name="$1" rc=0
     shift
-    python3 validation/run_validation.py "${common[@]}" --output "$run_root/$name" "$@" || rc=$?
+    "$@" || rc=$?
     printf '%s\t%s\n' "$name" "$rc" >> "$run_root/exit-status.tsv"
     if (( rc > status )); then status=$rc; fi
+}
+run_case() {
+    local name="$1"
+    shift
+    record "$name" python3 validation/run_validation.py "${common[@]}" --output "$run_root/$name" "$@"
 }
 
 # Both suites are strict: discrepancies remain visible and make the job nonzero.
 # Finish all comparisons so one difference does not hide the rest of the report.
+record tie-order python3 validation/check_tie_sort.py --output "$run_root/tie-order"
+record chain-ties python3 validation/check_chain_ties.py \
+    --rust "$PWD/target/release/mcscanx-rs" --references "$references" \
+    --stable-references "$run_root/stable-controls" --output "$run_root/chain-ties"
 run_case synthetic-core --suite core
 run_case synthetic-ties --suite stress
 index=0
@@ -56,6 +68,12 @@ for prefix in "$@"; do
     index=$((index + 1))
     # Real data use pairwise mode, as in the original benchmarks.
     run_case "dataset-$index" --input-prefix "$prefix"
+    run_case "dataset-$index-stable-control" --input-prefix "$prefix" --stable-ties \
+        --cpp "$run_root/stable-controls/modern/MCScanX" \
+        --cpp-legacy "$run_root/stable-controls/legacy/MCScanX"
+    record "dataset-$index-diagnosis" python3 validation/summarize_diagnostic.py \
+        --candidate "$run_root/dataset-$index" --control "$run_root/dataset-$index-stable-control" \
+        --output "$run_root/dataset-$index-diagnosis.json"
 done
 
 printf 'Reports: %s\nExit status: %s (0=equivalent, 1=differences, 2=execution/input error)\n' "$run_root" "$status"

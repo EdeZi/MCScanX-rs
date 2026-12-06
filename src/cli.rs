@@ -57,7 +57,7 @@ where
             return Ok(None);
         }
         if arg == "-v" || arg == "--version" {
-            println!("mcscanx-rs {} (MCScanX-compatible multithreaded Rust port)", VERSION);
+            println!("mcscanx-rs {} (independent MCScanX collinearity engine)", VERSION);
             return Ok(None);
         }
         if arg == "-a" {

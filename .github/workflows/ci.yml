@@ -42,6 +42,24 @@ jobs:
             --cpp-legacy "$RUNNER_TEMP/mcscanx-references/legacy/MCScanX" \
             --output "$RUNNER_TEMP/mcscanx-validation" \
             --suite core --threads 1,4 --repeat 2 --timeout 120
+      - name: Exercise the cluster diagnostic report on a discriminating input
+        run: |
+          for mode in reference stable; do
+            extra=()
+            refs="$RUNNER_TEMP/mcscanx-references"
+            if [[ "$mode" == stable ]]; then
+              extra=(--stable-ties)
+              refs="$RUNNER_TEMP/stable-controls"
+            fi
+            python3 validation/run_validation.py \
+              --rust "$PWD/target/release/mcscanx-rs" \
+              --cpp "$refs/modern/MCScanX" --cpp-legacy "$refs/legacy/MCScanX" \
+              --input-prefix "$RUNNER_TEMP/chain-ties/b8_forward" \
+              --output "$RUNNER_TEMP/diagnostic-$mode" --threads 1,4 --repeat 1 "${extra[@]}"
+          done
+          python3 validation/summarize_diagnostic.py \
+            --candidate "$RUNNER_TEMP/diagnostic-reference" --control "$RUNNER_TEMP/diagnostic-stable" \
+            --output "$RUNNER_TEMP/diagnosis.json"
       - name: Save validation reports and build provenance
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,6 +69,9 @@ jobs:
             ${{ runner.temp }}/mcscanx-validation/
             ${{ runner.temp }}/tie-order/report.json
             ${{ runner.temp }}/chain-ties/
+            ${{ runner.temp }}/diagnostic-reference/
+            ${{ runner.temp }}/diagnostic-stable/
+            ${{ runner.temp }}/diagnosis.json
             ${{ runner.temp }}/stable-controls/*/source-provenance.json
             ${{ runner.temp }}/stable-controls/*/command.txt
             ${{ runner.temp }}/stable-controls/*/build.log

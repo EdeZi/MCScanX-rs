@@ -1,6 +1,6 @@
 [package]
 name = "mcscanx-rs"
-version = "0.1.0"
+version = "0.2.0-rc.1"
 edition = "2021"
 authors = ["Louis Grard <louis.grard@cirad.fr>"]
 description = "Independent multithreaded Rust reimplementation of the MCScanX collinearity engine"
