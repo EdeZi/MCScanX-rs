@@ -5,7 +5,7 @@ title: "MCScanX-rs: multithreaded Rust reimplementation of the MCScanX collinear
 authors:
   - family-names: Grard
     given-names: Louis
-version: 0.2.0-rc.1
+version: 0.2.0
 repository-code: "https://github.com/EdeZi/MCScanX-rs"
 license: BSD-2-Clause
 references:

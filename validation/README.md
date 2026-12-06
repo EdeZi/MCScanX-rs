@@ -97,4 +97,24 @@ GitHub Actions runs Rust tests, a release build, comparator unit tests, shell sy
 
 The [first differential CI run](https://github.com/EdeZi/MCScanX-rs/actions/runs/47514951611) on 2026-12-05 passed on commit `624f9d66e891d4a6324458c391b75e800385641d`: 60 executions, no execution or comparison errors, no upstream differences and no Rust byte nondeterminism across 1 and 4 threads, with two repetitions. The 5 existing Rust tests and 12 comparator tests also passed. D1/D2 and the equal-score stress suite are not results of that run.
 
-The [candidate-order regression run](https://github.com/EdeZi/MCScanX-rs/actions/runs/47518994255) on commit `26346ecf1bc5dce3eb15db0ebee8e61d8fe5712f` passed all 960 permutation comparisons, 7 Rust tests, 12 comparator tests, the 60-execution core campaign and the 30-execution competing-chain regression. All 18 required comparisons passed; all 6 negative controls detected an old-order discrepancy. This establishes the correction's effect on those synthetic cases. The [preceding cluster campaign](results/cluster-12991354.md) concerns 0.1.0; corrected D1/D2 validation is pending.
+The [candidate-order regression run](https://github.com/EdeZi/MCScanX-rs/actions/runs/47518994255) on commit `26346ecf1bc5dce3eb15db0ebee8e61d8fe5712f` passed all 960 permutation comparisons, 7 Rust tests, 12 comparator tests, the 60-execution core campaign and the 30-execution competing-chain regression. All 18 required comparisons passed; all 6 negative controls detected an old-order discrepancy. This establishes the correction's effect on those synthetic cases. The [preceding cluster campaign](results/cluster-12991354.md) concerns 0.1.0.
+
+## Validated D1/D2 results
+
+Cluster job `12995787` on 2026-12-06 tested clean commit `3f69b48` (0.2.0-rc.1). All 24 real-data comparisons are byte-identical to unmodified pinned C++, with no execution/comparison errors or Rust nondeterminism. Stable-sort controls confirm that the candidate-order change resolves the previously observed D1/D2 discrepancies. Version 0.2.0 retains that Rust engine source. [Full results](results/cluster-12995787.md) · [Hashes and every timing](results/cluster-12995787.json).
+
+## D3: reuse the completed C++ output
+
+Historical C++ job `12973674` completed in 45 h 10 min 34 s of Slurm wall time. It produced 259,755 blocks and 1,235,615 collinear genes; the historical Rust legacy file has six more genes. The corrected engine has not yet been tested on D3. [Completed observation and limitations](results/cluster-12973674.md).
+
+The following job reruns only Rust, in modern and legacy modes at 1 and 8 threads with three repetitions, and checks determinism. It compares legacy output against the completed historical C++ file. Modern output has no corresponding completed C++ reference in this job. Original inputs and C++ outputs are read only.
+
+```bash
+cd /home/grardl/scratch_grardl/MCScanX-rs/repository
+git pull --ff-only
+sbatch validation/run_d3_existing.slurm
+```
+
+It requests 8 CPUs, 128 GiB and 48 hours. The generous memory allocation covers the existing semantic comparator on roughly 18 million anchor occurrences if files differ. Reference format and gene counts are validated once; byte-identical candidates use a bounded-memory file comparison. Repeated identical Rust outputs reuse the already computed comparison. Timings cover only each Rust execution, not comparison and hashing work.
+
+Results are under `validation-runs/d3-JOB_ID/`, including `report.json`, `timings.tsv`, logs and outputs. A successful report establishes compatibility with this completed C++ file in the stated mode. Its source commit and compiler flags remain unknown; a fingerprint collected now is not proof of the binary used earlier. Original input hashes were not captured at C++ execution time, so present-day hashes are recorded without retroactive provenance claims. A modern/pinned-C++ D3 benchmark remains a separate experiment.

@@ -1,0 +1,24 @@
+{
+  "job_id": "12973674",
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "slurm_elapsed_seconds": 162634,
+  "program_reported_seconds": 162626.242,
+  "max_rss_kib": 20818504,
+  "allocated_cpus": 1,
+  "allocated_memory_gib": 128,
+  "source_commit": null,
+  "compiler_flags": null,
+  "blocks": 259755,
+  "anchor_occurrences": 18290818,
+  "collinear_genes": 1235615,
+  "all_genes": 1529926,
+  "output_bytes": 1253557025,
+  "output_identity_with_corrected_rust": "not yet tested",
+  "historical_rust_legacy_collinear_genes": 1235621,
+  "log": {
+    "sha256": "586123b0b830ea24d64cad0cdd049fef84abcd2ae2f9cb64d0849a53faa3a629",
+    "text": "[2026-12-04 12:03:59] Lancement MCScanX -a all_11gen (binaire : /nfs/work/agap_id-bin/img/MCScanX/2/MCScanX)...\nReading BLAST file and pre-processing\nGenerating BLAST list\n33614298 matches imported (31016535 discarded)\n489386 pairwise comparisons\n259755 alignments generated\nPairwise collinear blocks written to all_11gen.collinearity [162626.242 seconds elapsed]\n\n=== BILAN MCSCANX ===\n-rw-rw-r-- 1 grardl agap 1.2G Dec  6 09:14 all_11gen.collinearity\n-rw-rw-r-- 1 grardl agap 1.2G Dec  6 09:14 all_11gen.collinearity\n--- En-tête et statistiques MCScanX ---\n############### Parameters ###############\n# MATCH_SCORE: 50\n# MATCH_SIZE: 5\n# GAP_PENALTY: -1\n# OVERLAP_WINDOW: 5\n# E_VALUE: 1e-05\n# MAX GAPS: 25\n############### Statistics ###############\n# Number of collinear genes: 1235615, Percentage: 80.76\n# Number of all genes: 1529926\n##########################################\n## Alignment 0: score=391.0 e_value=2.1e-19 N=8 LAP_Chr01A&LAP_Chr01A minus\n  0-  0:\tLAP__LAP.01A01164.t1\tLAP__LAP.01A01192.t1\t  4e-85\n  0-  1:\tLAP__LAP.01A01166.t1\tLAP__LAP.01A01190.t2\t 9e-255\n  0-  2:\tLAP__LAP.01A01167.t1\tLAP__LAP.01A01189.t1\t  4e-45\nNombre de blocs colinéaires (## Alignment) : 259755\nNombre de paires colinéaires               : 18290818\n[2026-12-06 09:14:30] TERMINÉ.\n"
+  },
+  "script_sha256": "d9a6ae73249f5fa9ba9fbdf03400e89ee40b9f641b793087846eb991b5e0c6cd"
+}

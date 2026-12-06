@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-06
+
+- Promote the candidate-order correction after cluster job `12995787`: all 24 D1/D2 comparisons are byte-identical to pinned C++ references in both E-value modes, at 1 and 8 Rust threads with three repetitions.
+- Preserve the Rust engine source from tested commit `3f69b48`. Update package/citation metadata, validation tooling and documentation.
+- Publish all repeated timings, memory measurements, output hashes and a reproducible figure. Record the completed historical D3 C++ run separately; corrected-engine D3 identity remains pending.
+- Add a tested runner and Slurm job that reuse completed C++ output for D3 comparisons without rerunning C++.
+
 ## 0.2.0-rc.1
 
 - Change the default ordering of tied chain candidates to a fixed GNU libstdc++ reference profile. This can change selected anchors and blocks; rerunning old analyses may change outputs.
@@ -7,7 +14,7 @@
 - Test complete candidate permutations, heap fallback, competing chains, thread determinism and both upstream E-value versions in CI. Modified stable-sort C++ binaries are diagnostic controls only; primary comparisons still use unmodified pinned references.
 - Add a cluster campaign that tests D1/D2 against both controls and writes a diagnostic report. Publish the preceding 0.1.0 cluster results separately from historical benchmarks.
 
-This is a release candidate: the correction passes synthetic differential tests, but D1/D2 validation of the corrected version is pending. It does not add the upstream auxiliary toolkit programs or establish universal output equivalence.
+At this candidate stage the correction passed synthetic differential tests and D1/D2 validation was pending; it is now recorded under 0.2.0 above. No upstream auxiliary toolkit programs or universal output-equivalence claim are added.
 
 ## 0.1.0
 

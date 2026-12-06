@@ -24,6 +24,7 @@ jobs:
           python3 -m unittest discover -s validation -p 'test_*.py' -v
           bash -n validation/build_references.sh
           bash -n validation/run_cluster.slurm
+          bash -n validation/run_d3_existing.slurm
       - name: Build pinned C++ references with optimization
         run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"
       - name: Build stable-sort diagnostic controls and test competing chains
@@ -80,5 +81,31 @@ jobs:
             ${{ runner.temp }}/mcscanx-references/*.tsv
             ${{ runner.temp }}/mcscanx-references/*/command.txt
             ${{ runner.temp }}/mcscanx-references/*/build.log
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Test completed-reference runner without rerunning C++
+        run: |
+          python3 validation/run_existing_reference.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --input-prefix "$RUNNER_TEMP/chain-ties/b8_forward" \
+            --reference "$RUNNER_TEMP/chain-ties/runs/b8_forward_legacy_cpp/case.collinearity" \
+            --reference-mode legacy --threads 1,4 --repeat 2 \
+            --output "$RUNNER_TEMP/existing-reference"
+          rc=0
+          python3 validation/run_existing_reference.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --input-prefix "$RUNNER_TEMP/chain-ties/b8_forward" \
+            --reference "$RUNNER_TEMP/chain-ties/runs/b8_forward_legacy_cpp_stable/case.collinearity" \
+            --reference-mode legacy --threads 1 --repeat 1 \
+            --output "$RUNNER_TEMP/existing-negative" || rc=$?
+          test "$rc" -eq 1
+      - name: Save completed-reference runner reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: completed-reference-reports
+          path: |
+            ${{ runner.temp }}/existing-reference/
+            ${{ runner.temp }}/existing-negative/
           if-no-files-found: warn
           retention-days: 30
