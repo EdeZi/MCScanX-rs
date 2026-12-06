@@ -76,7 +76,7 @@ Version 0.2.0 also fixes tied chain-candidate ordering to the tested GNU libstdc
 | Full mode: tandem pairs and progressive alignment HTML | Implemented and compared on synthetic fixtures; real-data parity not established |
 | `MCScanX_h`, `duplicate_gene_classifier` | Not implemented |
 | Upstream plotting, Ka/Ks and gene-family utilities | Not implemented; use the original toolkit |
-| D3 corrected-engine identity | Pending the dedicated check against the completed historical C++ output |
+| D3 corrected-engine identity | Not established: 908 block signatures differ from the historical C++ file; see [D3 report](validation/results/cluster-12996148.md) |
 
 The comparison targets are pinned:
 
@@ -104,7 +104,18 @@ Three repetitions on CIRAD HPC, GCC 14.3.0, C++ `-O3 -std=c++11`, Rust 1.91.1 re
 
 D2 median peak memory is about **402–403 MiB for C++** and **112–113 MiB for Rust**. The D2 legacy 8-thread median is slower than its 1-thread median in this campaign; all repetitions and ranges are retained in the [full report](validation/results/cluster-12995787.md).
 
-**D3 historical C++ run is now complete:** 45 h 10 min 34 s of Slurm wall time, 19.85 GiB batch peak RSS, 259,755 blocks and 1,235,615 collinear genes. The historical Rust legacy output has six more collinear genes. Corrected Rust has not yet been compared on D3, and the historical C++ source/optimization provenance is incomplete. [Completed D3 observation](validation/results/cluster-12973674.md) · [D3 check without rerunning C++](validation/README.md#d3-reuse-the-completed-c-output)
+### D3 — 1,529,926 genes, 11 genomes
+
+The corrected engine has now been run three times per mode at 1 and 8 threads. All Rust output is deterministic within each mode.
+
+| Rust mode | Rust 1t median [range] | Rust 8t median [range] | Peak RSS (median) |
+| :--- | :--- | :--- | :--- |
+| Modern | 49.73 s [49.65–51.18] | 42.78 s [40.88–43.14] | about 2.18 GiB |
+| Legacy | 49.09 s [48.63–51.71] | 38.96 s [38.31–40.74] | about 2.18 GiB |
+
+**D3 output identity is not established.** Legacy Rust and historical C++ both produce 259,755 blocks, but 908 signatures differ and the anchor multisets differ (336 missing / 330 extra occurrences in Rust). Rust reports 1,235,614 collinear genes, C++ 1,235,615. Modern Rust has no matching completed C++ reference in this campaign. [Full D3 results and hashes](validation/results/cluster-12996148.md).
+
+The historical C++ job completed in 45 h 10 min 34 s of Slurm wall time, with 19.85 GiB batch peak RSS. Its exact source and optimization provenance are unknown, and its output differs from Rust. These observations are not an equivalent-output optimized-C++ speedup benchmark. [Historical C++ observation](validation/results/cluster-12973674.md) · [Focused discrepancy diagnosis](validation/README.md#d3-focused-discrepancy-diagnosis).
 
 The [original benchmark table and figures](validation/results/historical-benchmarks.md) remain archived unchanged; their incomplete D3 observation and 0.1.0 results are not the current validation result.
 

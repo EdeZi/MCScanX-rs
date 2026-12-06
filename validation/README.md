@@ -105,7 +105,7 @@ Cluster job `12995787` on 2026-12-06 tested clean commit `3f69b48` (0.2.0-rc.1).
 
 ## D3: reuse the completed C++ output
 
-Historical C++ job `12973674` completed in 45 h 10 min 34 s of Slurm wall time. It produced 259,755 blocks and 1,235,615 collinear genes; the historical Rust legacy file has six more genes. The corrected engine has not yet been tested on D3. [Completed observation and limitations](results/cluster-12973674.md).
+Historical C++ job `12973674` completed in 45 h 10 min 34 s of Slurm wall time. It produced 259,755 blocks and 1,235,615 collinear genes. The corrected engine was tested in job `12996148`: 12 successful runs and deterministic output, but all six legacy comparisons differ from the historical C++ output (908 block signatures). [Corrected D3 results](results/cluster-12996148.md) · [Historical observation](results/cluster-12973674.md).
 
 The following job reruns only Rust, in modern and legacy modes at 1 and 8 threads with three repetitions, and checks determinism. It compares legacy output against the completed historical C++ file. Modern output has no corresponding completed C++ reference in this job. Original inputs and C++ outputs are read only.
 
@@ -118,3 +118,17 @@ sbatch validation/run_d3_existing.slurm
 It requests 8 CPUs, 128 GiB and 48 hours. The generous memory allocation covers the existing semantic comparator on roughly 18 million anchor occurrences if files differ. Reference format and gene counts are validated once; byte-identical candidates use a bounded-memory file comparison. Repeated identical Rust outputs reuse the already computed comparison. Timings cover only each Rust execution, not comparison and hashing work.
 
 Results are under `validation-runs/d3-JOB_ID/`, including `report.json`, `timings.tsv`, logs and outputs. A successful report establishes compatibility with this completed C++ file in the stated mode. Its source commit and compiler flags remain unknown; a fingerprint collected now is not proof of the binary used earlier. Original input hashes were not captured at C++ execution time, so present-day hashes are recorded without retroactive provenance claims. A modern/pinned-C++ D3 benchmark remains a separate experiment.
+
+## D3: focused discrepancy diagnosis
+
+The next step uses the existing failed comparison to select two divergent chromosome pairs, not all D3 pairs. Complete GFF gene ordering is preserved. BLAST rows are filtered by chromosome pair with reciprocal rows retained, without selecting anchors based on desired output. Source hashes are checked against the D3 report before and after extraction.
+
+The job runs the historical module, pinned legacy/modern C++, and matching Rust modes on each selected input. Before attributing differences, it verifies that the historical-module and Rust results reproduce their respective selected blocks from the full D3 run. Only block numbering and subset header statistics are recomputed for the projected expected files. Failure to reproduce makes the diagnostic invalid. All differences remain in `report.json`; a diagnostic exit 0 means the isolation is valid and Rust matches pinned references on these selected pairs, not that whole-D3 historical identity has been obtained.
+
+```bash
+cd /home/grardl/scratch_grardl/MCScanX-rs/repository
+git pull --ff-only
+sbatch validation/run_d3_pairs.slurm
+```
+
+The script uses the retained report `validation-runs/d3-12996148/report.json` and the previously built references `validation-references/20261206-112348/`; those paths are specific to this diagnosis. It requests 8 CPUs, 32 GiB and 48 hours, loads the recorded compiler/Rust/Python modules and writes `validation-runs/d3-pairs-JOB_ID/report.json`. No whole-D3 C++ calculation is relaunched. The source files and previous outputs are read only. The extractor and complete diagnostic path are exercised in CI on generated inputs; real pair results remain pending.

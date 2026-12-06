@@ -25,6 +25,7 @@ jobs:
           bash -n validation/build_references.sh
           bash -n validation/run_cluster.slurm
           bash -n validation/run_d3_existing.slurm
+          bash -n validation/run_d3_pairs.slurm
       - name: Build pinned C++ references with optimization
         run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"
       - name: Build stable-sort diagnostic controls and test competing chains
@@ -107,5 +108,30 @@ jobs:
           path: |
             ${{ runner.temp }}/existing-reference/
             ${{ runner.temp }}/existing-negative/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Validate chromosome-pair extraction and pinned/module diagnostic
+        run: |
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'validation')
+          from run_validation import file_info
+          root = pathlib.Path(sys.argv[1])
+          rep = json.loads((root/'existing-reference/report.json').read_text())
+          rep['reference_binary_observed_now'] = file_info(root/'mcscanx-references/legacy/MCScanX')
+          (root/'pair-source-report.json').write_text(json.dumps(rep))
+          PY
+          python3 validation/run_pair_diagnostic.py \
+            --report "$RUNNER_TEMP/pair-source-report.json" \
+            --references "$RUNNER_TEMP/mcscanx-references" \
+            --module-cpp "$RUNNER_TEMP/mcscanx-references/legacy/MCScanX" \
+            --rust "$PWD/target/release/mcscanx-rs" --pair 'aa1&bb1' \
+            --output "$RUNNER_TEMP/pair-diagnostic"
+      - name: Save chromosome-pair diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair-diagnostic
+          path: ${{ runner.temp }}/pair-diagnostic/
           if-no-files-found: warn
           retention-days: 30

@@ -4,8 +4,9 @@
 
 - Promote the candidate-order correction after cluster job `12995787`: all 24 D1/D2 comparisons are byte-identical to pinned C++ references in both E-value modes, at 1 and 8 Rust threads with three repetitions.
 - Preserve the Rust engine source from tested commit `3f69b48`. Update package/citation metadata, validation tooling and documentation.
-- Publish all repeated timings, memory measurements, output hashes and a reproducible figure. Record the completed historical D3 C++ run separately; corrected-engine D3 identity remains pending.
+- Publish all repeated D1/D2 timings, memory measurements, output hashes and a reproducible figure. Record the completed historical D3 C++ run separately.
 - Add a tested runner and Slurm job that reuse completed C++ output for D3 comparisons without rerunning C++.
+- Record corrected-engine D3 job `12996148`: deterministic Rust output and 12 successful executions, but 908 legacy block signatures differ from the historical C++ file. Do not extend the D1/D2 identity claim to D3. Add a focused chromosome-pair diagnostic against both pinned sources and the historical module.
 
 ## 0.2.0-rc.1
 
