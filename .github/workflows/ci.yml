@@ -168,6 +168,21 @@ jobs:
               --input-prefix "$PWD/examples/tiny" --output "$RUNNER_TEMP/tiny-$mode"
           done
           diff -u examples/tiny.expected "$RUNNER_TEMP/tiny-modern/cpp/case.collinearity"
+      - name: Compare controlled chromosome-pair workloads
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[scale]')
+        run: |
+          python3 validation/run_public.py --synthetic-scaling --benchmark \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --references "$RUNNER_TEMP/mcscanx-references" \
+            --output "$RUNNER_TEMP/scaling" --threads 4
+      - name: Save scaling report
+        if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[scale]'))
+        uses: actions/upload-artifact@v4
+        with:
+          name: scaling-validation
+          path: ${{ runner.temp }}/scaling/report.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Save public validation report
         if: always()
         uses: actions/upload-artifact@v4
