@@ -27,6 +27,11 @@ jobs:
           bash -n validation/run_cluster.slurm
           bash -n validation/run_d3_existing.slurm
           bash -n validation/run_d3_pairs.slurm
+          bash -n validation/run_release.slurm
+          bash -n validation/submit_release.sh
+          python3 validation/plot_public.py
+          git diff --exit-code -- validation/results/public-0.2.1.svg
+          bash -n validation/run_d3_pinned.slurm
       - name: Build pinned C++ references with optimization
         run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"
       - name: Build stable-sort diagnostic controls and test competing chains
@@ -151,6 +156,15 @@ jobs:
             --rust "$PWD/target/release/mcscanx-rs" \
             --references "$RUNNER_TEMP/mcscanx-references" \
             --output "$RUNNER_TEMP/public" --threads 4 "${options[@]}"
+      - name: Exercise one-pass pinned comparisons on the documented example
+        run: |
+          for mode in modern legacy; do
+            python3 validation/run_pinned.py \
+              --references "$RUNNER_TEMP/mcscanx-references" --mode "$mode" \
+              --rust "$PWD/target/release/mcscanx-rs" --threads 4 \
+              --input-prefix "$PWD/examples/tiny" --output "$RUNNER_TEMP/tiny-$mode"
+          done
+          diff -u examples/tiny.expected "$RUNNER_TEMP/tiny-modern/cpp/case.collinearity"
       - name: Save public validation report
         if: always()
         uses: actions/upload-artifact@v4

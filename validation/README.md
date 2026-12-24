@@ -2,6 +2,28 @@
 
 Compare MCScanX-rs with two pinned versions of the original C++ engine, and check Rust output across thread counts and repeated runs. This protocol tests selected behavior; it cannot establish compatibility with every input or with the whole MCScanX toolkit.
 
+## Public checks
+
+Start with the [public comparison and reproducible benchmark](../BENCHMARKS.md). The four input pairs are already present in the pinned modern source checkout. Their SHA-256 values are in [public_inputs.json](public_inputs.json). `run_public.py` requires the same output file names and bytes for every comparison. The semantic comparator below provides more detail when investigating differences.
+
+## Release checks on CIRAD
+
+The following commands are **project-specific**. They assume the two reference builds and earlier D3 report are still in place. Submit from the login node. Leave the checkout at the submitted commit until all jobs have completed.
+
+```bash
+cd /home/grardl/scratch_grardl/MCScanX-rs/repository
+git pull --ff-only
+bash validation/submit_release.sh --full
+```
+
+Omit `--full` for the first job alone. The helper requires a clean tracked checkout. Inspect local changes before updating. The 0.2.1 checkout includes Cargo.lock.
+
+1. `run_release.slurm` uses 8 CPUs and 32 GiB with a 48 h limit. It builds Rust offline, verifies the retained C++ binaries, measures all four public examples with 1 and 8 Rust workers and checks both pinned modes on D1/D2. A separate diagnostic isolates two historical D3 differences. Read `validation-runs/release-JOB_ID/status.tsv` and each subdirectory's `report.json`. All six checks must pass. Historical module differences are recorded even when the pinned builds match.
+2. With `--full`, Slurm schedules a two-task array **only after success**. `run_d3_pinned.slurm` compares the full D3 data against the modern and legacy references separately. Each task requests 1 CPU, 64 GiB and a 168 h time limit, reuses the release binary, checks the original input hashes and runs Rust before starting C++. Outputs go to `validation-runs/d3-ARRAY_ID-modern/` and `validation-runs/d3-ARRAY_ID-legacy/`. A single run per program checks file identity. It cannot provide a repeated timing estimate.
+3. `run_pinned.py` requires byte identity and records a semantic comparison for differing files. The 2021 module is a separate historical target. Even a match against both pinned builds would leave any mismatches against that module documented.
+
+The other sections describe the standalone tools and earlier campaigns.
+
 ## References and builds
 
 `build_references.sh` fetches unmodified sources from [wyp1125/MCScanX](https://github.com/wyp1125/MCScanX):

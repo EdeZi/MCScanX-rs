@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-12-24
+
+- Match GNU C++ endpoint ordering for tied HTML tracks. Add public whole-file comparisons against both upstream revisions in pairwise and full modes.
+- Add a [worked example](examples/tiny.expected), Cargo.lock, an installation check and a [reproducible benchmark](BENCHMARKS.md) with all measured times and peak memory.
+- Use the C++ order of floating-point operations for path score addition. Reject ambiguous prefixes, out-of-range options, invalid positions, invalid E-values and records after an empty line. Escape HTML gene labels and reject unsafe chromosome paths.
+- Add a staged CIRAD protocol for a fresh D1/D2 check, a focused historical diagnostic and full D3 comparisons against both pinned sources. Earlier cluster results retain their original version labels.
+
 ## 0.2.0 — 2026-12-06
 
 - Promote the candidate-order correction after cluster job `12995787`: all 24 D1/D2 comparisons are byte-identical to pinned C++ references in both E-value modes, at 1 and 8 Rust threads with three repetitions.

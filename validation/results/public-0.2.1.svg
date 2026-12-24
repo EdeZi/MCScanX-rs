@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="432" viewBox="0 0 880 432" role="img" aria-labelledby="title desc">
+<title id="title">Pairwise speedup over optimized MCScanX C++</title>
+<desc id="desc">Ratios of median wall times for the four public datasets and two E-value modes. Higher is faster.</desc>
+<rect width="880" height="432" rx="12" fill="#f7fafc"/>
+<g font-family="system-ui, sans-serif" fill="#152e45" font-size="14">
+<text x="26" y="34" text-anchor="start" font-size="20" font-weight="700" fill="#152e45">Pairwise speedup over C++</text>
+<text x="26" y="57" text-anchor="start" font-size="13" font-weight="450" fill="#526578">Six runs per configuration  ·  Ratio of median wall times</text>
+<text x="587" y="35" text-anchor="start" font-size="14" font-weight="650" fill="#3057aa">●  Rust 1 thread</text>
+<text x="729" y="35" text-anchor="start" font-size="14" font-weight="650" fill="#007669">◆  Rust 4 threads</text>
+<path d="M252 98 V408" stroke="#8b9caf" stroke-dasharray="3 3"/>
+<text x="252" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">1×</text>
+<path d="M322 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="322" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">2×</text>
+<path d="M392 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="392" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">3×</text>
+<path d="M462 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="462" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">4×</text>
+<path d="M532 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="532" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">5×</text>
+<path d="M602 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="602" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">6×</text>
+<path d="M672 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="672" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">7×</text>
+<path d="M742 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="742" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">8×</text>
+<path d="M812 98 V408" stroke="#dce5eb" stroke-dasharray="3 3"/>
+<text x="812" y="88" text-anchor="middle" font-size="13" font-weight="500" fill="#526578">9×</text>
+<text x="26" y="138" text-anchor="start" font-size="15" font-weight="700" fill="#152e45">at</text>
+<text x="122" y="121" text-anchor="start" font-size="13" font-weight="450" fill="#526578">modern</text>
+<path d="M432.00 116 H532.00" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="432.00" cy="116" r="5.5" fill="#3057aa"/>
+<path d="M532.00 109 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="421" y="121" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">3.57×</text>
+<text x="543" y="121" text-anchor="start" font-size="14" font-weight="650" fill="#007669">5.00×</text>
+<text x="122" y="156" text-anchor="start" font-size="13" font-weight="450" fill="#526578">legacy</text>
+<path d="M427.00 151 H525.00" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="427.00" cy="151" r="5.5" fill="#3057aa"/>
+<path d="M525.00 144 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="416" y="156" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">3.50×</text>
+<text x="536" y="156" text-anchor="start" font-size="14" font-weight="650" fill="#007669">4.90×</text>
+<text x="26" y="214" text-anchor="start" font-size="15" font-weight="700" fill="#152e45">at_vv</text>
+<path d="M26 172 H852" stroke="#dce5eb"/>
+<text x="122" y="197" text-anchor="start" font-size="13" font-weight="450" fill="#526578">modern</text>
+<path d="M625.33 192 H742.00" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="625.33" cy="192" r="5.5" fill="#3057aa"/>
+<path d="M742.00 185 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="614" y="197" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">6.33×</text>
+<text x="753" y="197" text-anchor="start" font-size="14" font-weight="650" fill="#007669">8.00×</text>
+<text x="122" y="232" text-anchor="start" font-size="13" font-weight="450" fill="#526578">legacy</text>
+<path d="M615.70 227 H786.55" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="615.70" cy="227" r="5.5" fill="#3057aa"/>
+<path d="M786.55 220 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="605" y="232" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">6.20×</text>
+<text x="798" y="232" text-anchor="start" font-size="14" font-weight="650" fill="#007669">8.64×</text>
+<text x="26" y="290" text-anchor="start" font-size="15" font-weight="700" fill="#152e45">os_sb</text>
+<path d="M26 248 H852" stroke="#dce5eb"/>
+<text x="122" y="273" text-anchor="start" font-size="13" font-weight="450" fill="#526578">modern</text>
+<path d="M607.38 268 H696.42" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="607.38" cy="268" r="5.5" fill="#3057aa"/>
+<path d="M696.42 261 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="596" y="273" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">6.08×</text>
+<text x="707" y="273" text-anchor="start" font-size="14" font-weight="650" fill="#007669">7.35×</text>
+<text x="122" y="308" text-anchor="start" font-size="13" font-weight="450" fill="#526578">legacy</text>
+<path d="M592.39 303 H692.49" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="592.39" cy="303" r="5.5" fill="#3057aa"/>
+<path d="M692.49 296 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="581" y="308" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">5.86×</text>
+<text x="703" y="308" text-anchor="start" font-size="14" font-weight="650" fill="#007669">7.29×</text>
+<text x="26" y="366" text-anchor="start" font-size="15" font-weight="700" fill="#152e45">example</text>
+<path d="M26 324 H852" stroke="#dce5eb"/>
+<text x="122" y="349" text-anchor="start" font-size="13" font-weight="450" fill="#526578">modern</text>
+<path d="M626.93 344 H714.46" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="626.93" cy="344" r="5.5" fill="#3057aa"/>
+<path d="M714.46 337 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="616" y="349" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">6.36×</text>
+<text x="725" y="349" text-anchor="start" font-size="14" font-weight="650" fill="#007669">7.61×</text>
+<text x="122" y="384" text-anchor="start" font-size="13" font-weight="450" fill="#526578">legacy</text>
+<path d="M614.73 379 H746.75" stroke="#98b9c9" stroke-width="3"/>
+<circle cx="614.73" cy="379" r="5.5" fill="#3057aa"/>
+<path d="M746.75 372 l7 7 -7 7 -7 -7Z" fill="#007669"/>
+<text x="604" y="384" text-anchor="end" font-size="14" font-weight="650" fill="#3057aa">6.18×</text>
+<text x="758" y="384" text-anchor="start" font-size="14" font-weight="650" fill="#007669">8.07×</text>
+</g></svg>
