@@ -15,6 +15,14 @@ struct Endpoint {
     start: bool,
 }
 
+fn html_text(name: &str) -> std::borrow::Cow<'_, str> {
+    if name.contains(['&', '<', '>']) {
+        name.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").into()
+    } else {
+        name.into()
+    }
+}
+
 /// Runs progressive MSA layout, writes `<prefix>.tandem` and `<prefix>.html/*.html`.
 pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), String> {
     let n_genes = dataset.genes.len();
@@ -209,7 +217,7 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
             write!(
                 w,
                 "<tr align='center'><td>{}</td><td bgcolor={}>{}</td>",
-                depth[gid], color, g.name
+                depth[gid], color, html_text(&g.name)
             )
             .map_err(|e| e.to_string())?;
             for &val in &cursors[gid] {
@@ -221,11 +229,11 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
                 } else if val > 1 {
                     let pid = (val - 2) as usize;
                     let g2 = &dataset.genes[dataset.matches[pid].gene2_id as usize].name;
-                    write!(w, "<td bgcolor='#ffff99'>{}</td>", g2).map_err(|e| e.to_string())?;
+                    write!(w, "<td bgcolor='#ffff99'>{}</td>", html_text(g2)).map_err(|e| e.to_string())?;
                 } else {
                     let pid = (-val - 2) as usize;
                     let g1 = &dataset.genes[dataset.matches[pid].gene1_id as usize].name;
-                    write!(w, "<td bgcolor='#ffff99'>{}</td>", g1).map_err(|e| e.to_string())?;
+                    write!(w, "<td bgcolor='#ffff99'>{}</td>", html_text(g1)).map_err(|e| e.to_string())?;
                 }
             }
             for _ in cursors[gid].len()..max_level {

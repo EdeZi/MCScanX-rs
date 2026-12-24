@@ -3,35 +3,6 @@ use std::io::{BufRead, BufReader};
 
 use crate::types::{BlastMatch, Dataset, FxHashMap, Gene, MolPairBucket, Params};
 
-/// Exact equivalent of C `atoi()` on trimmed ASCII integer prefix.
-#[inline]
-fn parse_c_atoi(s: &str) -> i32 {
-    let bytes = s.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() && bytes[i].is_ascii_whitespace() {
-        i += 1;
-    }
-    let mut neg = false;
-    if i < bytes.len() {
-        if bytes[i] == b'-' {
-            neg = true;
-            i += 1;
-        } else if bytes[i] == b'+' {
-            i += 1;
-        }
-    }
-    let mut val: i64 = 0;
-    while i < bytes.len() && bytes[i].is_ascii_digit() {
-        val = val * 10 + (bytes[i] - b'0') as i64;
-        i += 1;
-    }
-    if neg {
-        (-val) as i32
-    } else {
-        val as i32
-    }
-}
-
 #[inline]
 fn mol_prefix2(mol: &str) -> &[u8] {
     let b = mol.as_bytes();
@@ -53,6 +24,8 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
     // Deduplicate by gene name (keeping last entry, matching `gene_map[gf.name] = gf`).
     let mut raw_genes: FxHashMap<String, (String, i32)> = FxHashMap::default();
     let mut line = String::with_capacity(256);
+    let mut row = 0usize;
+    let mut blank = false;
     loop {
         line.clear();
         let n = gff_reader
@@ -62,15 +35,31 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
             break;
         }
         let trimmed = line.trim_end_matches(&['\r', '\n'][..]);
+        row += 1;
         if trimmed.is_empty() {
-            break;
+            blank = true;
+            continue;
+        }
+        if blank {
+            return Err(format!("{gff_path}:{row}: data after an empty line."));
         }
         let mut cols = trimmed.split('\t');
         let mol = cols.next().unwrap_or("");
         let name = cols.next().unwrap_or("");
-        let mid_str = cols.next().unwrap_or("0");
-        let mid = parse_c_atoi(mid_str);
+        if mol.is_empty() || name.is_empty() || mol.contains('&') || name.contains('&') {
+            return Err(format!("{gff_path}:{row}: expected chromosome and gene ID separated by a tab, without '&'."));
+        }
+        if !params.is_pairwise && (mol.contains(['/', '\\']) || cfg!(windows) && mol.contains(':')) {
+            return Err(format!("{gff_path}:{row}: unsafe chromosome name for HTML output."));
+        }
+        let mid = cols.next().and_then(|s| s.trim().parse::<i32>().ok())
+            .filter(|&value| value >= 0)
+            .ok_or_else(|| format!("{gff_path}:{row}: expected a nonnegative 32-bit position in column 3 (MCScanX format)."))?;
         raw_genes.insert(name.to_string(), (mol.to_string(), mid));
+    }
+
+    if raw_genes.is_empty() {
+        return Err(format!("{gff_path}: no genes found."));
     }
 
     // Sort all genes by `(mol, mid, name)` (exact `geneCmp` order in MCScanX `struct.h`).
@@ -119,6 +108,8 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
 
     let mut blast_map: FxHashMap<u64, f64> = FxHashMap::default();
     let mut total_blast_records: usize = 0;
+    row = 0;
+    blank = false;
 
     loop {
         line.clear();
@@ -129,26 +120,26 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
             break;
         }
         let trimmed = line.trim_end_matches(&['\r', '\n'][..]);
+        row += 1;
         if trimmed.is_empty() {
-            break;
+            blank = true;
+            continue;
+        }
+        if blank {
+            return Err(format!("{blast_path}:{row}: data after an empty line."));
         }
         let mut cols = trimmed.split('\t');
-        let g1 = match cols.next() {
-            Some(s) => s,
-            None => continue,
-        };
-        let g2 = match cols.next() {
-            Some(s) => s,
-            None => continue,
-        };
+        let g1 = cols.next().unwrap_or("");
+        let g2 = cols.next().unwrap_or("");
+        if g1.is_empty() || g2.is_empty() {
+            return Err(format!("{blast_path}:{row}: expected tab-separated query and subject IDs."));
+        }
+        let evalue = cols.nth(8).and_then(|s| s.trim().parse::<f64>().ok())
+            .filter(|value| value.is_finite() && *value >= 0.0)
+            .ok_or_else(|| format!("{blast_path}:{row}: expected a finite nonnegative E-value in column 11."))?;
         if g1 == g2 {
             continue;
         }
-        let eval_str = match cols.nth(8) {
-            Some(s) => s.trim(),
-            None => continue,
-        };
-        let evalue: f64 = eval_str.parse::<f64>().unwrap_or(0.0);
 
         total_blast_records += 1;
 

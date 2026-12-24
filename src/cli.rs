@@ -49,9 +49,17 @@ where
     let mut params = Params::default();
     let mut prefix: Option<String> = None;
     let mut i = 1usize;
+    let mut positional_only = false;
 
     while i < argv.len() {
         let arg = &argv[i];
+        if positional_only {
+            if prefix.replace(arg.clone()).is_some() {
+                return Err("Expected one input prefix.".into());
+            }
+            i += 1;
+            continue;
+        }
         if arg == "-h" || arg == "--help" {
             print_help(prog);
             return Ok(None);
@@ -145,20 +153,30 @@ where
             }
         }
         if arg == "--" {
-            i += 1;
-            if i < argv.len() && prefix.is_none() {
-                prefix = Some(argv[i].clone());
-            }
-            break;
-        }
-        if prefix.is_none() {
-            prefix = Some(arg.clone());
+            positional_only = true;
+        } else if prefix.replace(arg.clone()).is_some() {
+            return Err("Expected one input prefix, without .gff or .blast.".into());
         }
         i += 1;
     }
 
     let prefix = prefix.ok_or_else(|| "Please enter your input file".to_string())?;
     params.prefix = prefix;
-    params.cutoff_score = params.match_score * params.match_size;
+    if !(0..=2).contains(&params.in_synteny) {
+        return Err("Option -b must be 0, 1 or 2.".into());
+    }
+    if !params.e_value.is_finite() || params.e_value < 0.0 {
+        return Err("Option -e must be finite and nonnegative.".into());
+    }
+    if params.match_score < 1 || params.match_size < 1 {
+        return Err("Options -k and -s must be positive.".into());
+    }
+    if params.max_gaps < 0 || params.overlap_window < 0 {
+        return Err("Options -m and -w must be nonnegative.".into());
+    }
+    params.cutoff_score = params.match_score.checked_mul(params.match_size)
+        .ok_or("Product of -k and -s exceeds the 32-bit score range.")?;
+    params.max_gaps.checked_mul(params.gap_penalty)
+        .ok_or("Product of -m and -g exceeds the 32-bit score range.")?;
     Ok(Some(params))
 }

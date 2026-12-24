@@ -105,6 +105,11 @@ def run_case(args, data, name, mode, timer, records):
     records["exact"] = all(c["exact"] for c in records["checks"])
     if args.benchmark and records["exact"]:
         records["metrics"] = metrics(records["runs"])
+    if args.benchmark:
+        print("SAMPLES", json.dumps({"case": name, "mode": mode, "rows": [
+            [r["round"], r["engine"], r["gnu_time_seconds"], r["max_rss_kib"]]
+            for r in records["runs"] if r["round"] > 0
+        ]}, separators=(",", ":")), flush=True)
     print("RESULT", json.dumps({"case": name, "mode": mode, "exact": records["exact"],
           "reference": records["reference"], "hashes": group["cpp"],
           "metrics": records.get("metrics")}, separators=(",", ":")), flush=True)
@@ -137,6 +142,10 @@ def main(argv=None):
               "commit": capture(["git", "rev-parse", "HEAD"], HERE),
               "status": capture(["git", "status", "--porcelain"], HERE),
               "slurm_job": os.getenv("SLURM_JOB_ID"), "cases": {}, "passed": False}
+    if args.benchmark:
+        print("PLATFORM", json.dumps({k: report[k] for k in (
+            "platform", "python", "rustc", "cpu", "binaries", "commit", "threads", "status"
+        )}, separators=(",", ":")), flush=True)
     dest = args.output / "report.json"
     try:
         for name in INPUTS:

@@ -1,6 +1,7 @@
 name: Rust CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, 'codex/**']
   pull_request:
@@ -141,11 +142,15 @@ jobs:
           "$RUNNER_TEMP/installed/bin/mcscanx-rs" examples/tiny -a -t 2
           diff -u examples/tiny.expected examples/tiny.collinearity
       - name: Require exact output files on all four public MCScanX examples
+        env:
+          BENCHMARK: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[benchmark]') }}
         run: |
+          options=()
+          if [[ "$BENCHMARK" == true ]]; then options+=(--benchmark); fi
           python3 validation/run_public.py \
             --rust "$PWD/target/release/mcscanx-rs" \
             --references "$RUNNER_TEMP/mcscanx-references" \
-            --output "$RUNNER_TEMP/public" --threads 4
+            --output "$RUNNER_TEMP/public" --threads 4 "${options[@]}"
       - name: Save public validation report
         if: always()
         uses: actions/upload-artifact@v4

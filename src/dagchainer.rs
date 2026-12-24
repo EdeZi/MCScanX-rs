@@ -163,7 +163,7 @@ fn print_chains(
         for j in 1..n {
             let sj_x = score[j].x;
             let sj_y = score[j].y;
-            let sj_score = score[j].score as f64;
+            let sj_score = score[j].score;
             let mut best_score = path_score[j];
             let mut best_from = -1_i32;
 
@@ -178,7 +178,8 @@ fn print_chains(
                         continue;
                     }
                     let num_gaps = if del_x > del_y { del_x } else { del_y };
-                    let mut x = path_score[i] as f64 + sj_score;
+                    // Both C++ operands are float. Only the sum is promoted to double.
+                    let mut x = (path_score[i] + sj_score) as f64;
                     if num_gaps > 0 {
                         x += (num_gaps * gap_penalty) as f64;
                     }
