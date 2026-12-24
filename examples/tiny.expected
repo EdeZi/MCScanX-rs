@@ -1,0 +1,24 @@
+############### Parameters ###############
+# MATCH_SCORE: 50
+# MATCH_SIZE: 5
+# GAP_PENALTY: -1
+# OVERLAP_WINDOW: 5
+# E_VALUE: 1e-05
+# MAX GAPS: 25
+############### Statistics ###############
+# Number of collinear genes: 24, Percentage: 100.00
+# Number of all genes: 24
+##########################################
+## Alignment 0: score=600.0 e_value=1.2e-14 N=12 aa1&bb1 plus
+  0-  0:	aa01	bb01	  1e-50
+  0-  1:	aa02	bb02	  1e-50
+  0-  2:	aa03	bb03	  1e-50
+  0-  3:	aa04	bb04	  1e-50
+  0-  4:	aa05	bb05	  1e-50
+  0-  5:	aa06	bb06	  1e-50
+  0-  6:	aa07	bb07	  1e-50
+  0-  7:	aa08	bb08	  1e-50
+  0-  8:	aa09	bb09	  1e-50
+  0-  9:	aa10	bb10	  1e-50
+  0- 10:	aa11	bb11	  1e-50
+  0- 11:	aa12	bb12	  1e-50

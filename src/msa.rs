@@ -49,12 +49,12 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
         });
     }
 
-    endpoints.sort_by(|a, b| {
+    // Equal starts compete for the first free HTML track. Reproduce the same
+    // GNU sort permutation as msa.cc, including the non-start endpoints.
+    crate::chain_order::reference_sort(&mut endpoints, |a, b| {
         let ga = &dataset.genes[a.node_id as usize];
         let gb = &dataset.genes[b.node_id as usize];
-        ga.mol_id
-            .cmp(&gb.mol_id)
-            .then_with(|| ga.mid.cmp(&gb.mid))
+        (ga.mol_id, ga.mid) < (gb.mol_id, gb.mid)
     });
 
     // 2. Traverse endpoints and assign block tracks (`max_level`).

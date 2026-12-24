@@ -1,0 +1,18 @@
+{
+  "at": {
+    ".gff": "fb1c90c7ae60b66ccfc4dc22ee93763e81e3c16688e98a5e549a6d6b5afa2e70",
+    ".blast": "ca7baec99235a2b62e1194b59db0711116ba33dd8ffcce4660f81d7bdc9c96a1"
+  },
+  "at_vv": {
+    ".gff": "a004b6fb707506fc49e24d265ca2ae6f17a1adc13d85c35faff7f6b9c791843f",
+    ".blast": "c1c30a7d98c6d0329fc67417b53a3fe358a9dd9b52f9558fc9cb89be0c082bd0"
+  },
+  "os_sb": {
+    ".gff": "2040d95a9fcfcfb9bf32f1b40559cc0f0dd6d3e0e44d3f91969bdd9841b53125",
+    ".blast": "eb4f90d2a876c43d180795e2de64d415f55dca92734884c2a11d48bef652b177"
+  },
+  "example": {
+    ".gff": "d24a68d0a81e5d0c14b19a517343d1d5a9b9569d31498665866d24215280fae0",
+    ".blast": "08277257b077266b285b907e8ae1e6064bf446cc7bd471d0eec711f820619da6"
+  }
+}

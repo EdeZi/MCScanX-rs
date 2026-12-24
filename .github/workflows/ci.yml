@@ -14,9 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Run unit and integration tests
-        run: cargo test --verbose
+        run: cargo test --locked --verbose
       - name: Build release binary
-        run: cargo build --release --verbose
+        run: cargo build --release --locked --verbose
       - name: Check GNU candidate tie ordering and heap fallback
         run: python3 validation/check_tie_sort.py --output "$RUNNER_TEMP/tie-order"
       - name: Test validation comparator and scripts
@@ -133,5 +133,24 @@ jobs:
         with:
           name: pair-diagnostic
           path: ${{ runner.temp }}/pair-diagnostic/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Install locally and check the documented example
+        run: |
+          cargo install --path . --locked --offline --root "$RUNNER_TEMP/installed"
+          "$RUNNER_TEMP/installed/bin/mcscanx-rs" examples/tiny -a -t 2
+          diff -u examples/tiny.expected examples/tiny.collinearity
+      - name: Require exact output files on all four public MCScanX examples
+        run: |
+          python3 validation/run_public.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --references "$RUNNER_TEMP/mcscanx-references" \
+            --output "$RUNNER_TEMP/public" --threads 4
+      - name: Save public validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-validation
+          path: ${{ runner.temp }}/public/report.json
           if-no-files-found: warn
           retention-days: 30
