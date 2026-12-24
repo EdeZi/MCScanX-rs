@@ -144,6 +144,9 @@ jobs:
       - name: Install locally and check the documented example
         run: |
           cargo install --path . --locked --offline --root "$RUNNER_TEMP/installed"
+          "$RUNNER_TEMP/installed/bin/mcscanx-gff3" examples/tiny.gff3 \
+            -o "$RUNNER_TEMP/tiny.gff" --check-blast examples/tiny.blast
+          diff -u examples/tiny.gff "$RUNNER_TEMP/tiny.gff"
           "$RUNNER_TEMP/installed/bin/mcscanx-rs" examples/tiny -a -t 2
           diff -u examples/tiny.expected examples/tiny.collinearity
       - name: Require exact output files on all four public MCScanX examples

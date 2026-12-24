@@ -1,6 +1,7 @@
 [package]
 name = "mcscanx-rs"
-version = "0.2.1"
+version = "0.3.0"
+default-run = "mcscanx-rs"
 edition = "2021"
 authors = ["Louis Grard <louis.grard@cirad.fr>"]
 description = "Independent multithreaded Rust reimplementation of the MCScanX collinearity engine"
@@ -17,6 +18,10 @@ path = "src/lib.rs"
 [[bin]]
 name = "mcscanx-rs"
 path = "src/main.rs"
+
+[[bin]]
+name = "mcscanx-gff3"
+path = "src/bin/mcscanx-gff3.rs"
 
 [dependencies]
 # Zero external dependencies: compiles offline in seconds on HPC clusters using Rust std only.

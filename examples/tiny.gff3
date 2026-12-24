@@ -1,0 +1,25 @@
+##gff-version 3
+aa1	example	gene	1000	1700	.	+	.	ID=aa01
+bb1	example	gene	1000	1700	.	+	.	ID=bb01
+aa1	example	gene	2000	2700	.	+	.	ID=aa02
+bb1	example	gene	2000	2700	.	+	.	ID=bb02
+aa1	example	gene	3000	3700	.	+	.	ID=aa03
+bb1	example	gene	3000	3700	.	+	.	ID=bb03
+aa1	example	gene	4000	4700	.	+	.	ID=aa04
+bb1	example	gene	4000	4700	.	+	.	ID=bb04
+aa1	example	gene	5000	5700	.	+	.	ID=aa05
+bb1	example	gene	5000	5700	.	+	.	ID=bb05
+aa1	example	gene	6000	6700	.	+	.	ID=aa06
+bb1	example	gene	6000	6700	.	+	.	ID=bb06
+aa1	example	gene	7000	7700	.	+	.	ID=aa07
+bb1	example	gene	7000	7700	.	+	.	ID=bb07
+aa1	example	gene	8000	8700	.	+	.	ID=aa08
+bb1	example	gene	8000	8700	.	+	.	ID=bb08
+aa1	example	gene	9000	9700	.	+	.	ID=aa09
+bb1	example	gene	9000	9700	.	+	.	ID=bb09
+aa1	example	gene	10000	10700	.	+	.	ID=aa10
+bb1	example	gene	10000	10700	.	+	.	ID=bb10
+aa1	example	gene	11000	11700	.	+	.	ID=aa11
+bb1	example	gene	11000	11700	.	+	.	ID=bb11
+aa1	example	gene	12000	12700	.	+	.	ID=aa12
+bb1	example	gene	12000	12700	.	+	.	ID=bb12
