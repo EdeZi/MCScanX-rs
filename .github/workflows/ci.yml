@@ -168,6 +168,17 @@ jobs:
               --input-prefix "$PWD/examples/tiny" --output "$RUNNER_TEMP/tiny-$mode"
           done
           diff -u examples/tiny.expected "$RUNNER_TEMP/tiny-modern/cpp/case.collinearity"
+      - name: Verify the synthetic chain checker and an intentionally corrupted result
+        run: |
+          python3 validation/scale.py --side 8 --output "$RUNNER_TEMP/planted"
+          file="$RUNNER_TEMP/planted/scale8"
+          target/release/mcscanx-rs "$file" -a -t 2
+          python3 validation/scale.py --side 8 --check "$file.collinearity"
+          sed '0,/aa000_00000/s//aa000_99999/' "$file.collinearity" > "$file.bad"
+          if python3 validation/scale.py --side 8 --check "$file.bad" 2> "$file.error"; then
+            exit 1
+          fi
+          grep -q 'Unexpected anchor' "$file.error"
       - name: Compare controlled chromosome-pair workloads
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[scale]')
         run: |

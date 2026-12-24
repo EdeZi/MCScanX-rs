@@ -6,6 +6,8 @@ Compare MCScanX-rs with two pinned versions of the original C++ engine, and chec
 
 Start with the [public comparison and reproducible benchmark](../BENCHMARKS.md). The four input pairs are already present in the pinned modern source checkout. Their SHA-256 values are in [public_inputs.json](public_inputs.json). `run_public.py` requires the same output file names and bytes for every comparison. The semantic comparator below provides more detail when investigating differences.
 
+See also the [controlled scaling workloads](results/scaling-0.3.0.md), [GFF3 check](results/gff3-0.3.0.md) and [CIRAD replication](results/cluster-13465875.md).
+
 ## Release checks on CIRAD
 
 The following commands are **project-specific**. They assume the two reference builds and earlier D3 report are still in place. Submit from the login node. Leave the checkout at the submitted commit until all jobs have completed.
@@ -153,4 +155,4 @@ git pull --ff-only
 sbatch validation/run_d3_pairs.slurm
 ```
 
-The script uses the retained report `validation-runs/d3-12996148/report.json` and the previously built references `validation-references/20261206-112348/`; those paths are specific to this diagnosis. It requests 8 CPUs, 32 GiB and 48 hours, loads the recorded compiler/Rust/Python modules and writes `validation-runs/d3-pairs-JOB_ID/report.json`. No whole-D3 C++ calculation is relaunched. The source files and previous outputs are read only. The extractor and complete diagnostic path are exercised in CI on generated inputs; real pair results remain pending.
+The script uses the retained report `validation-runs/d3-12996148/report.json` and the previously built references `validation-references/20261206-112348/`; those paths are specific to this diagnosis. It requests 8 CPUs, 32 GiB and 48 hours, loads the recorded compiler/Rust/Python modules and writes `validation-runs/d3-pairs-JOB_ID/report.json`. No whole-D3 C++ calculation is relaunched. The source files and previous outputs are read only. The extractor and complete diagnostic path are exercised in CI on generated inputs; [the two real pairs have also been checked](results/cluster-13465875.md).

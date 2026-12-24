@@ -1,0 +1,599 @@
+{
+  "job_id": "13465875",
+  "date": "2026-12-24",
+  "slurm": {
+    "state": "COMPLETED",
+    "exit": "0:0",
+    "elapsed_seconds": 289,
+    "allocated_cpus": 8,
+    "requested_GiB": 32,
+    "batch_peak_rss_kib": 10373876
+  },
+  "source_reports_sha256": {
+    "D1-legacy.json": "063a7c3163c6f31a2f3b3b477f882ec2c4c613c8781232b20ad88855fa7fdbf0",
+    "D1-modern.json": "2983cbd2643da2eae47236c912b097e2e4e2bebee9314691e8366756d4b4e27e",
+    "D2-legacy.json": "548d1c1c5775d307f6762a5e5a99c9738fac90502256c88bffeaa86a6c9ebdfb",
+    "D2-modern.json": "6f529801e24fcf3f588a82da0e43c58d7aad5a421480a943ff466cc78d3048b9",
+    "pairs.json": "cbe2e4391cf1b3fe82e03ec559917323a1b6447215db9c1485de8b9a13b9e962",
+    "public.json": "77cdc2f876d10d8a137c5818215e067cdb7ee7b329492c7ab75b60789d24d886",
+    "status.tsv": "6616c6949857dbabdac445fd8c908548df8dea9304c781714785ffc83d31dc16"
+  },
+  "commit": "af4be4a6704f09feb0ad3a24e2b3a04700ebb604",
+  "version": "0.2.1",
+  "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+  "cpu": "AMD EPYC 9654 96-Core Processor",
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)",
+  "compiler": "g++ (GCC) 14.3.0",
+  "binaries": {
+    "legacy": {
+      "sha256": "4ddbc45b681df95fb6db64c9fe0a51d7af384fa8e7b0a4a110ebd69754c16728",
+      "upstream_commit": "94745c45bbb5cbde2c8b37aeaaf53df319f066f1"
+    },
+    "modern": {
+      "sha256": "71d00f6b8dfa73455006637bbce597182264ac6e7a30778f17d3ddf8a6f843d3",
+      "upstream_commit": "0956cb8f900c152e2be8ba3196829e50ab454b94"
+    },
+    "rust": {
+      "sha256": "54ff49cae75ebf5e45dafd6401d59367d44ed75b4a13a42d85336dfe2d52a421"
+    }
+  },
+  "public": {
+    "threads": 8,
+    "passes": true,
+    "all_files_match_public_021": true,
+    "cases": {
+      "at_legacy": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 22104,
+            "median_s": 0.23,
+            "range_s": [
+              0.22,
+              0.24
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 13276,
+            "median_s": 0.07500000000000001,
+            "range_s": [
+              0.07,
+              0.08
+            ],
+            "speedup": 3.067
+          },
+          "rust_multi": {
+            "median_rss_kib": 13186,
+            "median_s": 0.05,
+            "range_s": [
+              0.05,
+              0.05
+            ],
+            "speedup": 4.6
+          }
+        }
+      },
+      "at_modern": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 23008,
+            "median_s": 0.25,
+            "range_s": [
+              0.24,
+              0.25
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 12256,
+            "median_s": 0.08,
+            "range_s": [
+              0.08,
+              0.08
+            ],
+            "speedup": 3.125
+          },
+          "rust_multi": {
+            "median_rss_kib": 12256,
+            "median_s": 0.05,
+            "range_s": [
+              0.05,
+              0.05
+            ],
+            "speedup": 5
+          }
+        }
+      },
+      "at_vv_legacy": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 74840,
+            "median_s": 1.36,
+            "range_s": [
+              1.29,
+              1.46
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 27270,
+            "median_s": 0.24,
+            "range_s": [
+              0.24,
+              0.26
+            ],
+            "speedup": 5.667
+          },
+          "rust_multi": {
+            "median_rss_kib": 27070,
+            "median_s": 0.18,
+            "range_s": [
+              0.17,
+              0.2
+            ],
+            "speedup": 7.556
+          }
+        }
+      },
+      "at_vv_modern": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 75116,
+            "median_s": 1.4449999999999998,
+            "range_s": [
+              1.44,
+              1.58
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 27340,
+            "median_s": 0.24,
+            "range_s": [
+              0.24,
+              0.25
+            ],
+            "speedup": 6.021
+          },
+          "rust_multi": {
+            "median_rss_kib": 27324,
+            "median_s": 0.18,
+            "range_s": [
+              0.18,
+              0.18
+            ],
+            "speedup": 8.028
+          }
+        }
+      },
+      "example_legacy": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 153708,
+            "median_s": 2.2,
+            "range_s": [
+              2.14,
+              2.39
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 38016,
+            "median_s": 0.375,
+            "range_s": [
+              0.35,
+              0.4
+            ],
+            "speedup": 5.867
+          },
+          "rust_multi": {
+            "median_rss_kib": 37772,
+            "median_s": 0.275,
+            "range_s": [
+              0.26,
+              0.33
+            ],
+            "speedup": 8
+          }
+        }
+      },
+      "example_modern": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 154606,
+            "median_s": 2.2,
+            "range_s": [
+              2.12,
+              2.22
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 37766,
+            "median_s": 0.36,
+            "range_s": [
+              0.35,
+              0.41
+            ],
+            "speedup": 6.111
+          },
+          "rust_multi": {
+            "median_rss_kib": 37510,
+            "median_s": 0.275,
+            "range_s": [
+              0.26,
+              0.31
+            ],
+            "speedup": 8
+          }
+        }
+      },
+      "os_sb_legacy": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 110486,
+            "median_s": 1.5,
+            "range_s": [
+              1.47,
+              1.57
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 34250,
+            "median_s": 0.27,
+            "range_s": [
+              0.27,
+              0.31
+            ],
+            "speedup": 5.556
+          },
+          "rust_multi": {
+            "median_rss_kib": 33776,
+            "median_s": 0.21,
+            "range_s": [
+              0.2,
+              0.22
+            ],
+            "speedup": 7.143
+          }
+        }
+      },
+      "os_sb_modern": {
+        "exact": true,
+        "groups": 8,
+        "metrics": {
+          "cpp": {
+            "median_rss_kib": 110262,
+            "median_s": 1.56,
+            "range_s": [
+              1.56,
+              1.68
+            ]
+          },
+          "rust_1": {
+            "median_rss_kib": 34034,
+            "median_s": 0.27,
+            "range_s": [
+              0.27,
+              0.3
+            ],
+            "speedup": 5.778
+          },
+          "rust_multi": {
+            "median_rss_kib": 34268,
+            "median_s": 0.21,
+            "range_s": [
+              0.2,
+              0.24
+            ],
+            "speedup": 7.429
+          }
+        }
+      }
+    }
+  },
+  "project": {
+    "D1-modern": {
+      "input_sha256": {
+        ".blast": "070a44c27293604da40e3bccebdded7e5118370650b9bc92d9cff2eb3687956e",
+        ".gff": "6895122711b1e7ed18cf7e7473e41c5f2959e96108cb29c0427dbfda9f67a95b"
+      },
+      "unchanged": true,
+      "passed": true,
+      "statistics": {
+        "anchor_occurrences": 19642,
+        "blocks": 226,
+        "parameters": {
+          "E_VALUE": 0.00001,
+          "GAP_PENALTY": -1,
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "MAX GAPS": 25,
+          "OVERLAP_WINDOW": 5
+        },
+        "statistics": {
+          "all_genes": 64852,
+          "collinear_genes": 35501,
+          "percentage": 54.74
+        }
+      },
+      "runs": {
+        "cpp": {
+          "seconds": 0.58,
+          "max_rss_kib": 56380,
+          "collinearity_sha256": "5f2e22512ff2cc660bcfce8c391b145f353e3b84e10ecfbb511050a168253adc"
+        },
+        "rust_1": {
+          "seconds": 0.12,
+          "max_rss_kib": 22168,
+          "collinearity_sha256": "5f2e22512ff2cc660bcfce8c391b145f353e3b84e10ecfbb511050a168253adc"
+        },
+        "rust_8": {
+          "seconds": 0.12,
+          "max_rss_kib": 21408,
+          "collinearity_sha256": "5f2e22512ff2cc660bcfce8c391b145f353e3b84e10ecfbb511050a168253adc"
+        }
+      }
+    },
+    "D1-legacy": {
+      "input_sha256": {
+        ".blast": "070a44c27293604da40e3bccebdded7e5118370650b9bc92d9cff2eb3687956e",
+        ".gff": "6895122711b1e7ed18cf7e7473e41c5f2959e96108cb29c0427dbfda9f67a95b"
+      },
+      "unchanged": true,
+      "passed": true,
+      "statistics": {
+        "anchor_occurrences": 19812,
+        "blocks": 252,
+        "parameters": {
+          "E_VALUE": 0.00001,
+          "GAP_PENALTY": -1,
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "MAX GAPS": 25,
+          "OVERLAP_WINDOW": 5
+        },
+        "statistics": {
+          "all_genes": 64852,
+          "collinear_genes": 35655,
+          "percentage": 54.98
+        }
+      },
+      "runs": {
+        "cpp": {
+          "seconds": 0.57,
+          "max_rss_kib": 55912,
+          "collinearity_sha256": "68762fb848a560a9a724f02d134050e931a1c2809a2b6c1917bd37b0d977aea2"
+        },
+        "rust_1": {
+          "seconds": 0.11,
+          "max_rss_kib": 20888,
+          "collinearity_sha256": "68762fb848a560a9a724f02d134050e931a1c2809a2b6c1917bd37b0d977aea2"
+        },
+        "rust_8": {
+          "seconds": 0.09,
+          "max_rss_kib": 21256,
+          "collinearity_sha256": "68762fb848a560a9a724f02d134050e931a1c2809a2b6c1917bd37b0d977aea2"
+        }
+      }
+    },
+    "D2-modern": {
+      "input_sha256": {
+        ".blast": "024533b54bd818f80107cd94f6b21f78e8d5f85a58c7afe5cf2702d829ae9cf9",
+        ".gff": "d92f78f656d32fa796e61cdf30307e584af5c0eaa8b13e16cf9722ebf524022d"
+      },
+      "unchanged": true,
+      "passed": true,
+      "statistics": {
+        "anchor_occurrences": 440889,
+        "blocks": 11970,
+        "parameters": {
+          "E_VALUE": 0.00001,
+          "GAP_PENALTY": -1,
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "MAX GAPS": 25,
+          "OVERLAP_WINDOW": 5
+        },
+        "statistics": {
+          "all_genes": 253681,
+          "collinear_genes": 170754,
+          "percentage": 67.31
+        }
+      },
+      "runs": {
+        "cpp": {
+          "seconds": 25.64,
+          "max_rss_kib": 414564,
+          "collinearity_sha256": "66ad9bf06cff9ebec24995ff414da70496c9d5dbd4ce364e55ca28bdd6b5319c"
+        },
+        "rust_1": {
+          "seconds": 1.3,
+          "max_rss_kib": 115112,
+          "collinearity_sha256": "66ad9bf06cff9ebec24995ff414da70496c9d5dbd4ce364e55ca28bdd6b5319c"
+        },
+        "rust_8": {
+          "seconds": 1.04,
+          "max_rss_kib": 116140,
+          "collinearity_sha256": "66ad9bf06cff9ebec24995ff414da70496c9d5dbd4ce364e55ca28bdd6b5319c"
+        }
+      }
+    },
+    "D2-legacy": {
+      "input_sha256": {
+        ".blast": "024533b54bd818f80107cd94f6b21f78e8d5f85a58c7afe5cf2702d829ae9cf9",
+        ".gff": "d92f78f656d32fa796e61cdf30307e584af5c0eaa8b13e16cf9722ebf524022d"
+      },
+      "unchanged": true,
+      "passed": true,
+      "statistics": {
+        "anchor_occurrences": 443725,
+        "blocks": 12439,
+        "parameters": {
+          "E_VALUE": 0.00001,
+          "GAP_PENALTY": -1,
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "MAX GAPS": 25,
+          "OVERLAP_WINDOW": 5
+        },
+        "statistics": {
+          "all_genes": 253681,
+          "collinear_genes": 171191,
+          "percentage": 67.48
+        }
+      },
+      "runs": {
+        "cpp": {
+          "seconds": 25.38,
+          "max_rss_kib": 412228,
+          "collinearity_sha256": "3458735d879939166ffac3d31de285595cf66f1288ec87fb5754ce9875604525"
+        },
+        "rust_1": {
+          "seconds": 1.3,
+          "max_rss_kib": 115112,
+          "collinearity_sha256": "3458735d879939166ffac3d31de285595cf66f1288ec87fb5754ce9875604525"
+        },
+        "rust_8": {
+          "seconds": 1.02,
+          "max_rss_kib": 116136,
+          "collinearity_sha256": "3458735d879939166ffac3d31de285595cf66f1288ec87fb5754ce9875604525"
+        }
+      }
+    }
+  },
+  "diagnostic": {
+    "summary": {
+      "diagnostic_valid": true,
+      "historical_differences_are_recorded_not_suppressed": true,
+      "pairs": 2,
+      "pinned_comparisons_pass": true
+    },
+    "historical_binary_sha256": "b373fc362d69022f7827d779bd8952a96bc5974265ad5ac88fa92bf3e277058b",
+    "cases": [
+      {
+        "pair": "LAP_Chr01A&Npx_Chr1D",
+        "hits": 6108,
+        "blocks": 38,
+        "comparisons": {
+          "module_projection": {
+            "equivalent": true,
+            "byte_identical": false,
+            "differences": []
+          },
+          "module_vs_pinned_legacy": {
+            "equivalent": false,
+            "byte_identical": false,
+            "differences": [
+              {
+                "kind": "block_membership",
+                "missing_blocks": 2,
+                "extra_blocks": 2
+              }
+            ]
+          },
+          "pinned_legacy_vs_rust": {
+            "equivalent": true,
+            "byte_identical": true,
+            "differences": []
+          },
+          "pinned_modern_vs_rust": {
+            "equivalent": true,
+            "byte_identical": true,
+            "differences": []
+          },
+          "rust_projection": {
+            "equivalent": true,
+            "byte_identical": false,
+            "differences": []
+          }
+        },
+        "output_sha256": {
+          "legacy": "7593e94525ecf5ff28fb17f2205bc530bf995296f4d024618a0f7198d97150b7",
+          "modern": "e69d00aa0e0f9ac0fd33a563a03e89dff9de09fecf2a1b81ec96819d55ea872d",
+          "module": "ebbae20680df74ddba29f3796530dc2714f6e683489bfe70395856c7c842eb3e",
+          "rust_legacy": "7593e94525ecf5ff28fb17f2205bc530bf995296f4d024618a0f7198d97150b7",
+          "rust_modern": "e69d00aa0e0f9ac0fd33a563a03e89dff9de09fecf2a1b81ec96819d55ea872d"
+        }
+      },
+      {
+        "pair": "LAP_Chr01B&LAP_Chr01C",
+        "hits": 10083,
+        "blocks": 8,
+        "comparisons": {
+          "module_projection": {
+            "equivalent": true,
+            "byte_identical": false,
+            "differences": []
+          },
+          "module_vs_pinned_legacy": {
+            "equivalent": false,
+            "byte_identical": false,
+            "differences": [
+              {
+                "kind": "block_membership",
+                "missing_blocks": 1,
+                "extra_blocks": 1
+              },
+              {
+                "kind": "anchor_multiset",
+                "missing_occurrences": 1,
+                "extra_occurrences": 1
+              }
+            ]
+          },
+          "pinned_legacy_vs_rust": {
+            "equivalent": true,
+            "byte_identical": true,
+            "differences": []
+          },
+          "pinned_modern_vs_rust": {
+            "equivalent": true,
+            "byte_identical": true,
+            "differences": []
+          },
+          "rust_projection": {
+            "equivalent": true,
+            "byte_identical": false,
+            "differences": []
+          }
+        },
+        "output_sha256": {
+          "legacy": "025718e837281e32d17487f549c3c44537ceb3fe192a3234cdff3c9c7f76c0d8",
+          "modern": "479a7f2e7c409fe23312865eb88d63e02fb0533df97fa4f7c6062d427e2596ea",
+          "module": "06843a222eb582cb2b16a2b2fe61428de10242e7edaeed912211d1dc20711e22",
+          "rust_legacy": "025718e837281e32d17487f549c3c44537ceb3fe192a3234cdff3c9c7f76c0d8",
+          "rust_modern": "479a7f2e7c409fe23312865eb88d63e02fb0533df97fa4f7c6062d427e2596ea"
+        }
+      }
+    ]
+  },
+  "d3_rust_only": {
+    "array": "13465876",
+    "note": "Single-thread Rust observations only. No full pinned C++ results in this snapshot.",
+    "modes": {
+      "modern": {
+        "seconds": 56.28,
+        "max_rss_kib": 2283632,
+        "collinearity_sha256": "f5808c8974028d745752478526c06789dc692f4257ae23197592fec417383622",
+        "report_sha256": "37547efac851afee28709e10eacef36d937c9c8a3f2dc230dea2493ae19dd58b",
+        "matches_cluster_12996148": true
+      },
+      "legacy": {
+        "seconds": 53.23,
+        "max_rss_kib": 2284048,
+        "collinearity_sha256": "0dc279f13d578e8e490eba67650c88f63b578c1e565376914706132106f208df",
+        "report_sha256": "3af85996737b05be5eb336cecfa9f417c4bdab97efb40c681efda8ac3afcc9bd",
+        "matches_cluster_12996148": true
+      }
+    }
+  }
+}

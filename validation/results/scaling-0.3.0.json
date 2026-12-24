@@ -1,0 +1,233 @@
+{
+  "commit": "ad241a02802cf4a1e3419ee447c1fce4b84bb525",
+  "source": "https://github.com/EdeZi/MCScanX-rs/actions/runs/51598804205",
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "cpu": [
+    "CPU(s):                                  4",
+    "Model name:                              AMD EPYC 7763 64-Core Processor",
+    "Thread(s) per core:                      2",
+    "Core(s) per socket:                      2",
+    "Hypervisor vendor:                       Microsoft"
+  ],
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+  "threads": 4,
+  "binaries": {
+    "cpp": {
+      "upstream_commit": "0956cb8f900c152e2be8ba3196829e50ab454b94",
+      "sha256": "3e822fb69a372d059bd2a14457398911d1f75901bd1b29f8e3a2e8c59b37d009",
+      "compiler.txt": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "command.txt": "g++ -O3 -std=c++11 struct.cc mcscan.cc read_data.cc out_utils.cc dagchainer.cc msa.cc permutation.cc -o /home/runner/work/_temp/mcscanx-references/modern/MCScanX \n"
+    },
+    "rust": {
+      "sha256": "8cf07f692be9aedafe801791728fff55b651965a1a17a8c1e692b872cf9f7ff7",
+      "version": "mcscanx-rs 0.3.0 (independent MCScanX collinearity engine)"
+    }
+  },
+  "inputs": {
+    "scale8": {
+      ".gff": "6159d7773fd0c9197370b9e1319f6030306e1f11bf2e04e3415744a53fc3d78d",
+      ".blast": "443f5eb4c4c101309f5709f59dd8210875c50fab5228f33d73b07a40018db931"
+    },
+    "scale32": {
+      ".gff": "de3a92d4a366169ff90b010a4fd45954e46039f111a6bb76f78862543a917ee0",
+      ".blast": "9159e4ce3d7e1fa2e83c281f0e1fa489eb35a36f881a9f77b17d544c9341f920"
+    },
+    "scale128": {
+      ".gff": "1402376db2c1a809d209137d974ac27db1388a97af9a45ce981060935f2b9a5c",
+      ".blast": "de6f5ce74e2449c0c02fdce1fb4d9344a4027d8ccbb711ac3fcbf81c4f68c765"
+    }
+  },
+  "cases": [
+    {
+      "case": "scale8",
+      "mode": "modern",
+      "exact": true,
+      "reference": {
+        "parameters": {
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "GAP_PENALTY": -1,
+          "OVERLAP_WINDOW": 5,
+          "E_VALUE": 0.00001,
+          "MAX GAPS": 25
+        },
+        "statistics": {
+          "collinear_genes": 196608,
+          "percentage": 100,
+          "all_genes": 196608
+        },
+        "blocks": 64,
+        "anchor_occurrences": 196608
+      },
+      "hashes": {
+        ".collinearity": "10e9e40ce60fcea710d3c218a9deb984e0672e00b65f4000566565e65f0e312c"
+      },
+      "metrics": {
+        "cpp": {
+          "median_s": 1.455,
+          "range_s": [
+            1.45,
+            1.47
+          ],
+          "median_rss_kib": 87944
+        },
+        "rust_1": {
+          "median_s": 0.6,
+          "range_s": [
+            0.59,
+            0.61
+          ],
+          "median_rss_kib": 42744,
+          "speedup": 2.425
+        },
+        "rust_multi": {
+          "median_s": 0.455,
+          "range_s": [
+            0.45,
+            0.46
+          ],
+          "median_rss_kib": 43662,
+          "speedup": 3.198
+        }
+      }
+    },
+    {
+      "case": "scale32",
+      "mode": "modern",
+      "exact": true,
+      "reference": {
+        "parameters": {
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "GAP_PENALTY": -1,
+          "OVERLAP_WINDOW": 5,
+          "E_VALUE": 0.00001,
+          "MAX GAPS": 25
+        },
+        "statistics": {
+          "collinear_genes": 196608,
+          "percentage": 100,
+          "all_genes": 196608
+        },
+        "blocks": 1024,
+        "anchor_occurrences": 196608
+      },
+      "hashes": {
+        ".collinearity": "b1add9c9b00d81829a2949183ab1232eac6e966e35f7a9fa3c3d3f4ef879ec5a"
+      },
+      "metrics": {
+        "cpp": {
+          "median_s": 2.02,
+          "range_s": [
+            1.99,
+            2.09
+          ],
+          "median_rss_kib": 87970
+        },
+        "rust_1": {
+          "median_s": 0.335,
+          "range_s": [
+            0.32,
+            0.36
+          ],
+          "median_rss_kib": 42736,
+          "speedup": 6.03
+        },
+        "rust_multi": {
+          "median_s": 0.31,
+          "range_s": [
+            0.3,
+            0.32
+          ],
+          "median_rss_kib": 43196,
+          "speedup": 6.516
+        }
+      }
+    },
+    {
+      "case": "scale128",
+      "mode": "modern",
+      "exact": true,
+      "reference": {
+        "parameters": {
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "GAP_PENALTY": -1,
+          "OVERLAP_WINDOW": 5,
+          "E_VALUE": 0.00001,
+          "MAX GAPS": 25
+        },
+        "statistics": {
+          "collinear_genes": 196608,
+          "percentage": 100,
+          "all_genes": 196608
+        },
+        "blocks": 16384,
+        "anchor_occurrences": 196608
+      },
+      "hashes": {
+        ".collinearity": "0947fed09aa7f4e90cd0b8b1c88aa7a7519d9b2360f8f79ee04e4a63b3a10e55"
+      },
+      "metrics": {
+        "cpp": {
+          "median_s": 15.25,
+          "range_s": [
+            14.88,
+            16.18
+          ],
+          "median_rss_kib": 88644
+        },
+        "rust_1": {
+          "median_s": 0.32,
+          "range_s": [
+            0.32,
+            0.32
+          ],
+          "median_rss_kib": 42734,
+          "speedup": 47.656
+        },
+        "rust_multi": {
+          "median_s": 0.32,
+          "range_s": [
+            0.31,
+            0.33
+          ],
+          "median_rss_kib": 48418,
+          "speedup": 47.656
+        }
+      }
+    }
+  ],
+  "large": {
+    "source": "https://github.com/EdeZi/MCScanX-rs/actions/runs/51598963977",
+    "commit": "8c9bf50767132c21ead478b3279c699f2f244f7f",
+    "mode": "modern pairwise",
+    "engine": "Rust only",
+    "runs": [
+      {
+        "threads": 1,
+        "wall_s": 56.13,
+        "peak_rss_kib": 2372688
+      },
+      {
+        "threads": 4,
+        "wall_s": 51.07,
+        "peak_rss_kib": 2372844
+      }
+    ],
+    "inputs": {
+      "genes": 1530200,
+      "blast_rows": 66640000,
+      "chromosome_pairs": 490000
+    },
+    "verified_anchors": 33320000,
+    "verified_blocks": 490000,
+    "byte_identical": true,
+    "sha256": {
+      "scale700.gff": "e7afb40dc5f8add6ecad3069c12f598a23a15f0af5323b6edf1cb832ff326fd2",
+      "scale700.blast": "46a42d18639b21b8bfc8a420238ef0cf3fd80dfca6c383114492dce45a97401b",
+      "out-1.collinearity": "58b289df7d69a43b2d4a7e2c6c4f31e610592f6a0eeb6ebbcab6c6a6948d5ac5",
+      "out-4.collinearity": "58b289df7d69a43b2d4a7e2c6c4f31e610592f6a0eeb6ebbcab6c6a6948d5ac5"
+    }
+  }
+}

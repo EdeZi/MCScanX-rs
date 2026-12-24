@@ -59,15 +59,25 @@ python3 validation/run_public.py \
 
 Omit `--benchmark` for the 32 primary comparisons. Inspect `validation-runs/public/report.json` for commands, hashes, file checks and timings. In GitHub Actions, a manual run of **Rust CI** also requests the timed rounds. Ordinary pushes run the primary checks.
 
-## Additional evidence and limits
+## Additional checks
+
+| Question | Result |
+| :--- | :--- |
+| Does version 0.3.0 still match the public examples? | [All 32 primary checks passed](https://github.com/EdeZi/MCScanX-rs/actions/runs/51598313676). The converter is a separate executable. The classic engine source is unchanged from 0.2.1. |
+| Does the comparison hold on another machine? | [CIRAD replication](validation/results/cluster-13465875.md) with GCC 14.3.0 and Rust 1.91.1. All 128 comparisons matched, including repeated rounds. Output hashes also agree with GitHub. |
+| Why do some workloads benefit more? | [Controlled simulations](validation/results/scaling-0.3.0.md) keep gene and hit counts fixed. With 64, 1,024 and 16,384 chromosome pairs, the single-thread speedups were 2.43×, 6.03× and 47.66×. Chain length changes too. |
+| Can I test a large input without project data? | [Generate 1,530,200 synthetic genes](validation/results/scaling-0.3.0.md#large-synthetic-input). Rust recovered all 490,000 planted blocks and 33,320,000 anchors in 56.13 s with 1 worker and 51.07 s with 4. One execution each, Rust only. |
+| How was the GFF3 converter tested? | [Arabidopsis TAIR10](validation/results/gff3-0.3.0.md). The 27,655 gene and 48,359 mRNA rows matched independent extractions. |
+
+## Other controls and limits
 
 **Synthetic controls** exercise forward and inverted chains, overlapping self matches, reciprocal hits, species filters, gap parameters and competing ties. The [small example](examples/tiny.expected) has 12 known ordered anchors. A separate [tie-order test](validation/check_chain_ties.py) deliberately changes the C++ candidate sort to check whether the suite can detect a regression. These tests assess agreement and known constructions. They do not measure biological sensitivity or specificity.
 
-**Earlier cluster observations** concern version 0.2.0 and project inputs outside this repository. They are separate from the reproducible public benchmark above.
+**Earlier cluster observations** below concern version 0.2.0 and project inputs outside this repository. They are separate from the reproducible public benchmark above.
 
 | Dataset | Evidence |
 | :--- | :--- |
 | D1 and D2 · 64,852 and 253,681 genes | [24 exact pairwise comparisons](validation/results/cluster-12995787.md) with the pinned sources, 1 and 8 Rust threads, three repetitions in both modes. |
 | D3 · 1,529,926 genes, 11 genomes | [Deterministic Rust output](validation/results/cluster-12996148.md). Both legacy files contained 259,755 blocks, but 908 signatures differed on each side, with 336 missing and 330 extra anchor occurrences in Rust. The [historical C++ build](validation/results/cluster-12973674.md) has unknown source and flags. No equivalent-output D3 speedup is reported. |
 
-The large D3 comparison against both pinned builds remains open. See the [cluster protocol](validation/README.md#release-checks-on-cirad) and [archived benchmarks](validation/results/historical-benchmarks.md).
+A [0.2.1 diagnostic](validation/results/cluster-13465875.md) reproduced the historical differences on two selected pairs. Rust matched both pinned builds on each pair. The full D3 comparison against both pinned builds remains open. See the [cluster protocol](validation/README.md#release-checks-on-cirad) and [archived benchmarks](validation/results/historical-benchmarks.md).

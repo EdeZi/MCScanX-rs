@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-24
+
+- Install a separate [GFF3 converter](USAGE.md#gff3-conversion) with explicit feature and ID selection, multiple species, optional BLAST coverage checks and no overwrites. The classic collinearity engine is unchanged.
+- Verify gene and mRNA position extraction on [Ensembl Plants TAIR10](validation/results/gff3-0.3.0.md). Add [reproducible simulations](validation/results/scaling-0.3.0.md) with known blocks, including a large profile.
+- Record the [CIRAD replication](validation/results/cluster-13465875.md) on 0.2.1. On two selected D3 pairs, Rust and the pinned builds match while the historical module differs. Full D3 compatibility remains open.
+
 ## 0.2.1 — 2026-12-24
 
 - Match GNU C++ endpoint ordering for tied HTML tracks. Add public whole-file comparisons against both upstream revisions in pairwise and full modes.
