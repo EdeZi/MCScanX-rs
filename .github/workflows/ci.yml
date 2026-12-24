@@ -10,7 +10,7 @@ on:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -183,6 +183,22 @@ jobs:
           path: ${{ runner.temp }}/scaling/report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Check D3-scale synthetic chains with Rust at 1 and 4 threads
+        if: contains(github.event.head_commit.message, '[scale-large]')
+        timeout-minutes: 18
+        run: |
+          root="$RUNNER_TEMP/large"
+          python3 validation/scale.py --side 700 --output "$root"
+          cd "$root"
+          sha256sum scale700.gff scale700.blast
+          for n in 1 4; do
+            /usr/bin/time -f "LARGE threads=$n seconds=%e peak_kib=%M" \
+              "$GITHUB_WORKSPACE/target/release/mcscanx-rs" scale700 -a -t "$n"
+            mv scale700.collinearity "out-$n.collinearity"
+          done
+          cmp out-1.collinearity out-4.collinearity
+          sha256sum out-1.collinearity out-4.collinearity
+          python3 "$GITHUB_WORKSPACE/validation/scale.py" --side 700 --check out-1.collinearity
       - name: Save public validation report
         if: always()
         uses: actions/upload-artifact@v4
