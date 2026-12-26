@@ -245,3 +245,63 @@ jobs:
           if ((Get-FileHash demo.collinearity).Hash -ne (Get-FileHash examples/tiny.expected).Hash) {
             throw "Unexpected Windows release output"
           }
+
+  packages:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[packages]') || startsWith(github.event.head_commit.message, 'Release v')))
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-22.04, label: linux-x86_64, target: x86_64-unknown-linux-musl}
+          - {runner: ubuntu-24.04-arm, label: linux-aarch64, target: aarch64-unknown-linux-musl}
+          - {runner: macos-15-intel, label: macos-x86_64, target: x86_64-apple-darwin}
+          - {runner: macos-15, label: macos-aarch64, target: aarch64-apple-darwin}
+          - {runner: windows-latest, label: windows-x86_64, target: x86_64-pc-windows-msvc}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cargo test --locked --target ${{ matrix.target }}
+      - run: cargo build --locked --release --bins --target ${{ matrix.target }}
+      - name: Pack binaries and test the extracted archive
+        run: python packaging/build.py ${{ matrix.label }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.label }}
+          path: dist/MCScanX-rs-*
+          if-no-files-found: error
+          retention-days: 10
+
+  distribution:
+    needs: [test-and-build, windows, packages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the five archives and generate checksums
+        run: python3 packaging/verify.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: dist/
+          if-no-files-found: error
+          retention-days: 10
