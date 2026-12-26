@@ -305,3 +305,37 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 10
+
+  publish:
+    # An explicit release commit on main is the only publishing trigger.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v')
+    needs: distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Publish the verified distribution for this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          [[ "$MESSAGE" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+)$ ]]
+          tag=${BASH_REMATCH[1]}
+          repo="$GITHUB_REPOSITORY"
+          gh run download "$GITHUB_RUN_ID" --repo "$repo" -n distribution -D dist
+          (cd dist && sha256sum --strict -c SHA256SUMS.txt)
+          test -f "dist/MCScanX-rs-${tag#v}-windows-x86_64.zip"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$repo/contents/.github/releases/$tag.md?ref=$GITHUB_SHA" > notes.md
+          test -s notes.md
+          refs=$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "Refusing to overwrite an existing tag $tag" >&2
+            exit 1
+          fi
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" \
+            --title "MCScanX-rs $tag" --notes-file notes.md dist/*

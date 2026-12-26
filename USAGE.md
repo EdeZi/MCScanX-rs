@@ -4,14 +4,43 @@
 
 ## Installation options
 
-Install the current GitHub version directly with Cargo.
+### Prebuilt binaries
+
+Choose the archive matching the **machine that will run the analysis**. Linux servers commonly report `x86_64` or `aarch64` with `uname -m`. On macOS, `arm64` means Apple Silicon. Download [SHA256SUMS.txt](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/SHA256SUMS.txt) to check your archive.
+
+| Platform | Download |
+| --- | --- |
+| Linux | [x86-64](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/MCScanX-rs-0.4.0-linux-x86_64.tar.gz) · [ARM64](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/MCScanX-rs-0.4.0-linux-aarch64.tar.gz) |
+| macOS | [Apple Silicon](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/MCScanX-rs-0.4.0-macos-aarch64.tar.gz) · [Intel](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/MCScanX-rs-0.4.0-macos-x86_64.tar.gz) |
+| Windows | [x86-64 ZIP](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/MCScanX-rs-0.4.0-windows-x86_64.zip) |
+
+For Linux x86-64, run the following in a fresh directory.
 
 ```bash
-cargo install --git https://github.com/EdeZi/MCScanX-rs.git --locked
+url=https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0
+archive=MCScanX-rs-0.4.0-linux-x86_64.tar.gz
+curl -fLO "$url/$archive"
+curl -fLO "$url/SHA256SUMS.txt"
+grep -F "  $archive" SHA256SUMS.txt | sha256sum --check -
+tar -xzf "$archive"
+cd MCScanX-rs-0.4.0-linux-x86_64
+./bin/mcscanx-rs examples/tiny -a
+diff -u examples/tiny.expected examples/tiny.collinearity
+export PATH="$PWD/bin:$PATH"
+```
+
+On macOS, compare `shasum -a 256 ARCHIVE` with the checksum file. For Windows, use `Get-FileHash ARCHIVE` in PowerShell and extract the ZIP. Both commands are in the extracted `bin` directory. These builds do not carry a developer signature or Apple notarization. If your system requires signed binaries, use a local source build.
+
+### Build from source
+
+Install the tagged version directly with Cargo.
+
+```bash
+cargo install --git https://github.com/EdeZi/MCScanX-rs.git --tag v0.4.0 --locked
 mcscanx-rs --version
 ```
 
-For reproducible work, add `--rev COMMIT` with the full Git commit. For offline builds from a checkout, first populate the Cargo cache on a networked machine with the same shared Cargo home. The gzip decoder uses the pure Rust backend of flate2.
+For a specific commit, replace `--tag v0.4.0` with `--rev COMMIT` and supply the full Git commit. For offline builds from a checkout, first populate the Cargo cache on a networked machine with the same shared Cargo home. The gzip decoder uses the pure Rust backend of flate2.
 
 ```bash
 cargo fetch --locked  # once with network access

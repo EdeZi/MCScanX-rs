@@ -10,6 +10,8 @@ The [0.4.0 regression tests](results/public-0.4.0.md) also compare archived file
 
 ## Release checks on CIRAD
 
+[Results of the 0.4.0 replay](results/cluster-13468396.md)
+
 The following commands are **project-specific**. They assume the two reference builds and earlier D3 report are still in place. Submit from the login node. Leave the checkout at the submitted commit until all jobs have completed.
 
 ```bash

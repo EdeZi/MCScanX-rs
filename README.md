@@ -9,10 +9,16 @@ Find syntenic blocks from gene positions and BLAST hits. **MCScanX-rs** is an in
 
 ## Install and try it
 
-With [Rust and Cargo](https://www.rust-lang.org/tools/install) and a system linker installed, run the following in a terminal. The first build downloads the locked gzip dependencies.
+[Download a prebuilt archive](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0) for Linux, macOS or Windows. Extract it and run this command from the extracted directory.
 
 ```bash
-git clone https://github.com/EdeZi/MCScanX-rs.git
+./bin/mcscanx-rs examples/tiny -a
+```
+
+In Windows PowerShell, use `.\bin\mcscanx-rs.exe examples/tiny -a`. To install from source with Rust and Cargo, run the following instead.
+
+```bash
+git clone --branch v0.4.0 https://github.com/EdeZi/MCScanX-rs.git
 cd MCScanX-rs
 cargo install --path . --locked
 mcscanx-rs examples/tiny -a
@@ -43,7 +49,7 @@ This keeps tandem pairs and writes a table with one row per anchor alongside `de
 
 **32 of 32 primary comparisons were byte-identical** across four public examples, two pinned C++ versions, pairwise and full output, and 1 or 4 Rust threads. In the [0.4.0 benchmark](validation/results/public-0.4.0.md), modern pairwise runs were **3.44–6.52× faster** at one thread and **4.58–8.26× faster** at four. Results depend on the input and machine.
 
-On a separate [11-genome dataset](validation/results/cluster-13465876.md), version 0.2.1 matched both pinned C++ outputs. An older cluster executable with unknown build settings produced different blocks. Use the [original toolkit](https://github.com/wyp1125/MCScanX) for `MCScanX_h`, `duplicate_gene_classifier` and downstream utilities.
+On a separate [11-genome dataset](validation/results/cluster-13468396.md), 0.4.0 matched the archived C++ file hashes for both E-value modes at 1 and 8 threads. An older cluster executable with unknown build settings produced different blocks. Use the [original toolkit](https://github.com/wyp1125/MCScanX) for `MCScanX_h`, `duplicate_gene_classifier` and downstream utilities.
 
 ## Cite both projects
 

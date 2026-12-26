@@ -2,6 +2,8 @@
 
 ## 0.4.0 — 2026-12-26
 
+- Ship native archives for Linux x86-64 and ARM64, macOS Intel and Apple Silicon, and Windows x86-64. Both executables are checked after extraction.
+- Verify [0.4.0 on the 11-genome input](validation/results/cluster-13468396.md) against both archived C++ output hashes, using one and eight workers.
 - Read GFF3 and named BED intervals directly with explicit input paths and an output prefix. Stream gzip files, including concatenated members. The classic prefix and the standalone GFF3 converter remain available.
 - Add `--threads`, `--no-html` (retain tandem pairs) and `--tsv` (ordered anchor occurrences). See [pipeline examples](USAGE.md#explicit-inputs-and-output-prefix).
 - The first build now uses Cargo to fetch the locked pure-Rust gzip dependencies. Run `cargo fetch --locked` before an offline build.

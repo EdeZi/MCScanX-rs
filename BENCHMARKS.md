@@ -5,6 +5,7 @@
 ## Current checks
 
 - [MCScanX-rs 0.4.0](validation/results/public-0.4.0.md) covers the classic command, direct GFF3 and BED input, compressed files, tandem pairs and TSV coordinates.
+- [CIRAD replication of 0.4.0](validation/results/cluster-13468396.md) matched both archived C++ hashes on the 11-genome dataset at 1 and 8 Rust threads. Modern Rust runs took 46.04 and 38.37 seconds. No C++ timing was collected in this replay.
 - [Full 11-genome comparison](validation/results/cluster-13465876.md) on version 0.2.1 matched both pinned C++ references. The modern run took 29,221.18 s in C++ and 56.28 s in Rust on one CPU. These are single observations on project data. The repeated public measurements are more suitable for estimating typical performance.
 
 ## Public datasets · MCScanX-rs 0.2.1
