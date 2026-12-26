@@ -1,0 +1,35 @@
+name: Test the Bioconda recipe
+on:
+  push:
+    branches: ['codex/bioconda-check']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conda-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: recipe-test
+          create-args: >-
+            -c conda-forge
+            python=3.12
+            conda-build
+      - name: Build from the public tag and run the installed commands
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          conda build --override-channels -c conda-forge -c bioconda \
+            --no-anaconda-upload --output-folder "$RUNNER_TEMP/packages" \
+            packaging/bioconda/recipes/mcscanx-rs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-conda-test-linux-64
+          path: ${{ runner.temp }}/packages/linux-64/mcscanx-rs-*
+          if-no-files-found: error
+          retention-days: 7

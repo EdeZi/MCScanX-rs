@@ -1,0 +1,54 @@
+{% set name = "mcscanx-rs" %}
+{% set version = "0.4.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/EdeZi/MCScanX-rs/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 26e17e6ab1d1fb051c7f6664face85a3710c8de859f1b7ed31ab90d43e7f3b9e
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo install --locked --no-track --root "$PREFIX" --path .
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+
+test:
+  source_files:
+    - examples/tiny.gff
+    - examples/tiny.gff3
+    - examples/tiny.blast
+    - examples/tiny.expected
+  commands:
+    - mcscanx-rs --version
+    - mcscanx-gff3 --version
+    - mcscanx-gff3 examples/tiny.gff3 --check-blast examples/tiny.blast -o converted.gff
+    - diff -u examples/tiny.gff converted.gff
+    - mcscanx-rs examples/tiny -a -t 1
+    - diff -u examples/tiny.expected examples/tiny.collinearity
+    - mcscanx-rs --gff3 examples/tiny.gff3 --blast examples/tiny.blast --out demo --no-html --tsv --threads 2
+    - diff -u examples/tiny.expected demo.collinearity
+    - test -s demo.tsv
+
+about:
+  home: https://github.com/EdeZi/MCScanX-rs
+  license: BSD-2-Clause
+  license_file:
+    - LICENSE
+    - LICENSES/MCScanX.txt
+    - THIRDPARTY.yml
+  summary: Multithreaded Rust implementation of the MCScanX collinearity engine
+
+extra:
+  recipe-maintainers:
+    - EdeZi
