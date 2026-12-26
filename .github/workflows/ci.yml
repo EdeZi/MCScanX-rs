@@ -227,3 +227,20 @@ jobs:
             ${{ runner.temp }}/pipeline/report.json
           if-no-files-found: warn
           retention-days: 30
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Check Windows release against the classic example
+        shell: pwsh
+        run: |
+          .\target\release\mcscanx-rs.exe --gff3 examples/tiny.gff3 --blast examples/tiny.blast --out demo -a --tsv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash demo.collinearity).Hash -ne (Get-FileHash examples/tiny.expected).Hash) {
+            throw "Unexpected Windows release output"
+          }

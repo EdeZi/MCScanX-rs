@@ -51,6 +51,22 @@ def check_d3(args, report):
     verify_inputs(args.d3_prefix, inputs)
 
 
+def write_annotations(source, work):
+    """Represent the same public positions in GFF3 and BED4 for format tests."""
+    positions = {}
+    with source.with_suffix(".gff").open() as rows, \
+            gzip.open(work / "genes.gff3.gz", "wt") as gff, \
+            gzip.open(work / "genes.bed.gz", "wt") as bed:
+        gff.write("##gff-version 3\n")
+        for line in rows:
+            chrom, gene, start, end = line.split()
+            require(0 < int(start) <= int(end) and gene not in positions, "Ambiguous public position")
+            positions[gene] = (chrom, start)
+            gff.write(f"{chrom}\tfixture\tgene\t{start}\t{end}\t.\t+\t.\tID={gene}\n")
+            bed.write(f"{chrom}\t{int(start)-1}\t{end}\t{gene}\n")
+    return positions
+
+
 def check_public(args, report):
     archive = json.loads((HERE / "results/public-0.2.1.json").read_text())
     inputs = json.loads((HERE / "public_inputs.json").read_text())
@@ -65,13 +81,17 @@ def check_public(args, report):
                 with source.with_suffix(ext).open("rb") as src:
                     with gzip.open(work / ("case" + ext + ".gz"), "wb", compresslevel=1) as dest:
                         shutil.copyfileobj(src, dest)
+            positions = write_annotations(source, work)
             for mode in ("modern", "legacy"):
                 expected = reference[name, mode]
                 require(expected.get(".collinearity"), "Missing reference")
-                for variant in ("full", "no-html"):
+                for variant in ("full", "no-html", "gff3", "bed"):
                     label = f"{name}-{mode}-{variant}"
                     flags = ["--gff", "case.gff.gz", "--blast", "case.blast.gz",
                              "--out", label, "--threads", str(args.threads)]
+                    if variant in ("gff3", "bed"):
+                        flags[:2] = ["--" + variant, f"genes.{variant}.gz"]
+                        flags.append("--tsv")
                     if variant == "no-html":
                         flags += ["--no-html", "--tsv"]
                     if mode == "legacy":
@@ -84,14 +104,15 @@ def check_public(args, report):
                     if variant == "no-html":
                         wanted = {k: v for k, v in expected.items() if not k.startswith(".html/")}
                         require(not prefix.with_suffix(".html").exists(), "Unexpected HTML directory")
-                        check_tsv(prefix)
+                    if variant != "full":
+                        check_tsv(prefix, positions)
                     require(observed == wanted, f"Output mismatch for {label}")
                     report["runs"][label] = observed
                     print(label, "exact", flush=True)
         verify_inputs(source, fingerprints)
 
 
-def check_tsv(prefix):
+def check_tsv(prefix, positions):
     """Compare every occurrence, including reverse and repeated anchors."""
     with prefix.with_suffix(".tsv").open() as table, prefix.with_suffix(".collinearity").open() as blocks:
         header = next(table, "").split()
@@ -109,13 +130,16 @@ def check_tsv(prefix):
                 require(len(fields) == 11 and fields[:3] + fields[4:6] + fields[7:] ==
                         [idx[:-1], left, a, right, b, strand, score.split("=")[1],
                          ev.split("=")[1], hit.strip()], f"TSV mismatch on anchor {count}")
+                require(positions[a] == (left, fields[3]) and positions[b] == (right, fields[6]),
+                        f"TSV position mismatch on anchor {count}")
                 count += 1
         require(count > 0 and not table.readline(), "Missing or extra TSV anchors")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    path = lambda s: Path(s).resolve()
+    def path(s):
+        return Path(s).resolve()
     parser.add_argument("--rust", required=True, type=path)
     parser.add_argument("--output", required=True, type=path)
     parser.add_argument("--threads", type=int, default=4)

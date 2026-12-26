@@ -38,8 +38,8 @@ class ArchiveChecks(unittest.TestCase):
             header = "block_id chr1 gene1 pos1 chr2 gene2 pos2 strand block_score block_evalue hit_evalue\n"
             row = "2 aa1 x 1 bb2 y 3 - 50.0 1e-10 1e-40\n"
             stem.with_suffix(".tsv").write_text(header + row)
-            check_tsv(stem)
-            for bad in ["", row.replace(" y ", " z "), row + row]:
+            check_tsv(stem, {"x": ("aa1", "1"), "y": ("bb2", "3")})
+            for bad in ["", row.replace(" y ", " z "), row.replace(" x 1 ", " x 2 "), row + row]:
                 stem.with_suffix(".tsv").write_text(header + bad)
                 with self.assertRaises(ValueError):
-                    check_tsv(stem)
+                    check_tsv(stem, {"x": ("aa1", "1"), "y": ("bb2", "3")})
