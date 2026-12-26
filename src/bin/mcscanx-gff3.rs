@@ -1,7 +1,9 @@
 //! Convert selected GFF3 records without modifying the collinearity engine.
+use mcscanx_rs::annotation::{read_positions, Format, Selection};
+use mcscanx_rs::io::reader;
 use std::collections::HashSet;
-use std::fs::{File, OpenOptions};
-use std::io::{self, BufRead, BufReader, Write};
+use std::fs::OpenOptions;
+use std::io::{BufRead, Write};
 use std::process::ExitCode;
 
 const HELP: &str = "\
@@ -21,14 +23,12 @@ Options:
   -h, --help              Show this help
   -v, --version           Show the version
 
-Use - for a GFF3 stream on standard input. IDs must be unique across inputs.
+Files ending in .gz are decompressed on the fly. Use - for a GFF3 stream on standard input. IDs must be unique across inputs.
 All selected features are kept. No isoform or protein mapping is inferred.";
 
 struct Options {
     inputs: Vec<(String, String)>,
-    feature: String,
-    attribute: String,
-    strip: String,
+    selection: Selection,
     output: String,
     blast: Option<String>,
 }
@@ -36,9 +36,7 @@ struct Options {
 fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
     let mut opt = Options {
         inputs: Vec::new(),
-        feature: "gene".into(),
-        attribute: "ID".into(),
-        strip: String::new(),
+        selection: Selection::default(),
         output: String::new(),
         blast: None,
     };
@@ -47,9 +45,9 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
         let mut value = || args.next().ok_or_else(|| format!("{arg} needs a value"));
         match arg.as_str() {
             "-o" | "--output" if opt.output.is_empty() => opt.output = value()?,
-            "--feature" => opt.feature = value()?,
-            "--id-attr" => opt.attribute = value()?,
-            "--strip-id-prefix" => opt.strip = value()?,
+            "--feature" => opt.selection.feature = value()?,
+            "--id-attr" => opt.selection.attribute = value()?,
+            "--strip-id-prefix" => opt.selection.strip = value()?,
             "--check-blast" if opt.blast.is_none() => opt.blast = Some(value()?),
             "--species" => {
                 let code = value()?;
@@ -75,159 +73,14 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
     if opt.inputs.iter().filter(|(_, file)| file == "-").count() > 1 {
         return Err("Standard input can only be read once".into());
     }
-    if !matches!(opt.feature.as_str(), "gene" | "mRNA" | "transcript") {
-        return Err(
-            "Choose gene, mRNA or transcript. Split CDS/exon rows need prior aggregation".into(),
-        );
-    }
-    if opt.attribute.is_empty() || opt.attribute.contains([';', '=', ',']) {
-        return Err("Expected one attribute name for --id-attr".into());
-    }
+    opt.selection.validate()?;
     Ok(opt)
-}
-
-// Split attributes before decoding. A plus sign is literal in GFF3.
-fn decode(raw: &str) -> Result<String, String> {
-    if !raw.contains('%') {
-        return Ok(raw.to_owned());
-    }
-    let mut bytes = raw.bytes();
-    let mut out = Vec::with_capacity(raw.len());
-    while let Some(b) = bytes.next() {
-        if b == b'%' {
-            let mut hex = || {
-                bytes
-                    .next()
-                    .and_then(|v| (v as char).to_digit(16))
-                    .ok_or("Malformed percent escape")
-            };
-            out.push((16 * hex()? + hex()?) as u8);
-        } else {
-            out.push(b);
-        }
-    }
-    String::from_utf8(out).map_err(|_| "Invalid UTF-8 after percent decoding".into())
-}
-
-fn identifier(attributes: &str, opt: &Options) -> Result<String, String> {
-    let mut found = None;
-    for field in attributes.split(';').filter(|s| !s.is_empty()) {
-        let (key, value) = field
-            .split_once('=')
-            .ok_or("Expected GFF3 key=value attributes")?;
-        if key == opt.attribute {
-            if found.is_some() || value.contains(',') {
-                return Err(format!("Ambiguous {} attribute", opt.attribute));
-            }
-            found = Some(value);
-        }
-    }
-    let raw = found.ok_or_else(|| format!("Missing {} on {}", opt.attribute, opt.feature))?;
-    let mut id = decode(raw)?;
-    if !id.starts_with(&opt.strip) {
-        return Err(format!("ID {id:?} lacks required prefix {:?}", opt.strip));
-    }
-    if !opt.strip.is_empty() {
-        id.drain(..opt.strip.len());
-    }
-    valid_field(&id)?;
-    if id.contains(',') {
-        return Err("A comma in a gene ID is ambiguous in .tandem output".into());
-    }
-    Ok(id)
-}
-
-fn valid_field(value: &str) -> Result<(), String> {
-    if value.is_empty()
-        || value == "."
-        || value.contains('&')
-        || value.chars().any(|c| c.is_whitespace() || c.is_control())
-    {
-        return Err(format!("Invalid MCScanX identifier {value:?}"));
-    }
-    Ok(())
 }
 
 #[derive(Default)]
 struct Table {
     ids: HashSet<String>,
     rows: String,
-}
-
-fn add_record(line: &str, prefix: &str, opt: &Options, table: &mut Table) -> Result<(), String> {
-    let mut fields = line.split('\t');
-    let mut cols = [""; 9];
-    for col in &mut cols {
-        *col = fields
-            .next()
-            .ok_or("Expected nine tab-separated GFF3 columns")?;
-    }
-    if fields.next().is_some() {
-        return Err("Extra tab in GFF3 record".into());
-    }
-    if cols[2] != opt.feature {
-        return Ok(());
-    }
-    let pos = |s: &str| {
-        s.parse::<i32>()
-            .ok()
-            .filter(|&v| v > 0)
-            .ok_or("Expected positive 32-bit GFF3 coordinates")
-    };
-    let (start, end) = (pos(cols[3])?, pos(cols[4])?);
-    if end < start {
-        return Err("GFF3 end precedes start".into());
-    }
-    let chrom = decode(cols[0])?;
-    valid_field(&chrom)?;
-    if chrom.contains(['/', '\\']) || cfg!(windows) && chrom.contains(':') {
-        return Err(format!("Unsafe chromosome name for HTML output {chrom:?}"));
-    }
-    let id = identifier(cols[8], opt)?;
-    if table.ids.contains(&id) {
-        return Err(format!(
-            "Repeated ID {id:?}. Supply one record per unique BLAST identifier"
-        ));
-    }
-    use std::fmt::Write as _;
-    writeln!(&mut table.rows, "{prefix}{chrom}\t{id}\t{start}\t{end}").unwrap();
-    table.ids.insert(id);
-    Ok(())
-}
-
-fn reader(path: &str) -> Result<Box<dyn BufRead>, String> {
-    if path == "-" {
-        Ok(Box::new(io::stdin().lock()))
-    } else {
-        let file = File::open(path).map_err(|e| format!("{path}: {e}"))?;
-        Ok(Box::new(BufReader::with_capacity(1 << 20, file)))
-    }
-}
-
-fn read_features(path: &str, prefix: &str, opt: &Options, table: &mut Table) -> Result<(), String> {
-    let before = table.ids.len();
-    for (index, line) in reader(path)?.lines().enumerate() {
-        let line = line.map_err(|e| format!("{path}:{}: {e}", index + 1))?;
-        if line.trim_end() == "##FASTA" {
-            break;
-        }
-        if line.starts_with('#') || line.is_empty() {
-            continue;
-        }
-        add_record(&line, prefix, opt, table).map_err(|e| format!("{path}:{}: {e}", index + 1))?;
-    }
-    if before == table.ids.len() {
-        return Err(format!(
-            "{path}: no {} records. Check --feature",
-            opt.feature
-        ));
-    }
-    eprintln!(
-        "{path}: {} {} records",
-        table.ids.len() - before,
-        opt.feature
-    );
-    Ok(())
 }
 
 // Opt-in streaming audit. Hold only the ID set and one BLAST line in memory.
@@ -299,7 +152,24 @@ fn run() -> Result<(), String> {
     }
     let mut table = Table::default();
     for (prefix, path) in &opt.inputs {
-        read_features(path, prefix, &opt, &mut table)?;
+        let n = read_positions(path, Format::Gff3, &opt.selection, |pos| {
+            use std::fmt::Write as _;
+            if table.ids.contains(&pos.id) {
+                return Err(format!(
+                    "Repeated ID {:?}. Supply one record per unique BLAST identifier",
+                    pos.id
+                ));
+            }
+            writeln!(
+                &mut table.rows,
+                "{prefix}{}\t{}\t{}\t{}",
+                pos.chrom, pos.id, pos.start, pos.end
+            )
+            .unwrap();
+            table.ids.insert(pos.id);
+            Ok(())
+        })?;
+        eprintln!("{path}: {n} {} records", opt.selection.feature);
     }
     if let Some(path) = &opt.blast {
         check_blast(path, &table.ids)?;

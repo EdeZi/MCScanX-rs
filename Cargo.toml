@@ -1,6 +1,6 @@
 [package]
 name = "mcscanx-rs"
-version = "0.3.0"
+version = "0.4.0"
 default-run = "mcscanx-rs"
 edition = "2021"
 authors = ["Louis Grard <louis.grard@cirad.fr>"]
@@ -24,7 +24,7 @@ name = "mcscanx-gff3"
 path = "src/bin/mcscanx-gff3.rs"
 
 [dependencies]
-# Zero external dependencies: compiles offline in seconds on HPC clusters using Rust std only.
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
 
 [profile.release]
 opt-level = 3

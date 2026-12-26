@@ -159,6 +159,35 @@ pub fn write_collinearity(
     w.flush().map_err(|e| e.to_string())
 }
 
+/// Emit the same ordered anchors with their input start positions. Do not
+/// collapse repeated occurrences or infer orientation from individual hits.
+pub fn write_tsv(path: &str, data: &Dataset, segs: &[SegFeat]) -> std::io::Result<()> {
+    let mut out = BufWriter::with_capacity(1 << 20, File::create(path)?);
+    writeln!(out,"block_id\tchr1\tgene1\tpos1\tchr2\tgene2\tpos2\tstrand\tblock_score\tblock_evalue\thit_evalue")?;
+    for (i, seg) in segs.iter().enumerate() {
+        let strand = if seg.same_strand { "+" } else { "-" };
+        let block_ev = fmt_c_g(seg.e_value, 2);
+        for &pid in &seg.pids {
+            let hit = &data.matches[pid as usize];
+            let a = &data.genes[hit.gene1_id as usize];
+            let b = &data.genes[hit.gene2_id as usize];
+            writeln!(
+                out,
+                "{i}\t{}\t{}\t{}\t{}\t{}\t{}\t{strand}\t{:.1}\t{block_ev}\t{}",
+                data.mols[a.mol_id as usize],
+                a.name,
+                a.mid,
+                data.mols[b.mol_id as usize],
+                b.name,
+                b.mid,
+                seg.score,
+                fmt_c_g(hit.score, 1)
+            )?;
+        }
+    }
+    out.flush()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

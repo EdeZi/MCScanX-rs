@@ -13,16 +13,49 @@ fn mol_prefix2(mol: &str) -> &[u8] {
     }
 }
 
-/// Loads `<prefix>.gff` and `<prefix>.blast` with compact integer indexing,
-/// reproducing MCScanX's exact filtering, deduplication and chromosome-pair ordering.
-pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
-    let gff_path = format!("{}.gff", params.prefix);
-    let gff_file =
-        File::open(&gff_path).map_err(|e| format!("Can't open {} to read: {}", gff_path, e))?;
-    let mut gff_reader = BufReader::with_capacity(1 << 20, gff_file);
+/// Stream plain files or concatenated gzip members. Decode to EOF to validate CRCs.
+pub fn reader(path: &str) -> Result<Box<dyn BufRead>, String> {
+    if path == "-" {
+        return Ok(Box::new(std::io::stdin().lock()));
+    }
+    let file = File::open(path).map_err(|e| format!("Can't open {path} to read: {e}"))?;
+    if path.ends_with(".gz") {
+        let gzip = flate2::bufread::MultiGzDecoder::new(BufReader::with_capacity(128 << 10, file));
+        Ok(Box::new(BufReader::with_capacity(1 << 20, gzip)))
+    } else {
+        Ok(Box::new(BufReader::with_capacity(1 << 20, file)))
+    }
+}
 
-    // Deduplicate by gene name (keeping last entry, matching `gene_map[gf.name] = gf`).
-    let mut raw_genes: FxHashMap<String, (String, i32)> = FxHashMap::default();
+fn classic_path(prefix: &str, suffix: &str) -> String {
+    let path = format!("{prefix}.{suffix}");
+    let gzip = format!("{path}.gz");
+    if !std::path::Path::new(&path).exists() && std::path::Path::new(&gzip).exists() {
+        gzip
+    } else {
+        path
+    }
+}
+
+type Positions = FxHashMap<String, (String, i32)>;
+
+fn positions(gff_path: &str, params: &Params) -> Result<Positions, String> {
+    let mut raw_genes = Positions::default();
+    if params.format != crate::annotation::Format::Classic {
+        crate::annotation::read_positions(gff_path, params.format, &params.selection, |pos| {
+            if raw_genes.contains_key(&pos.id) {
+                return Err(format!(
+                    "Repeated ID {:?}. Supply one record per unique BLAST identifier",
+                    pos.id
+                ));
+            }
+            raw_genes.insert(pos.id, (pos.chrom, pos.start));
+            Ok(())
+        })?;
+        return Ok(raw_genes);
+    }
+    let mut gff_reader = reader(gff_path)?;
+    // Classic MCScanX keeps the last record for a duplicate ID.
     let mut line = String::with_capacity(256);
     let mut row = 0usize;
     let mut blank = false;
@@ -49,8 +82,13 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
         if mol.is_empty() || name.is_empty() || mol.contains('&') || name.contains('&') {
             return Err(format!("{gff_path}:{row}: expected chromosome and gene ID separated by a tab, without '&'."));
         }
-        if !params.is_pairwise && (mol.contains(['/', '\\']) || cfg!(windows) && mol.contains(':')) {
-            return Err(format!("{gff_path}:{row}: unsafe chromosome name for HTML output."));
+        if !params.is_pairwise
+            && !params.no_html
+            && (mol.contains(['/', '\\']) || cfg!(windows) && mol.contains(':'))
+        {
+            return Err(format!(
+                "{gff_path}:{row}: unsafe chromosome name for HTML output."
+            ));
         }
         let mid = cols.next().and_then(|s| s.trim().parse::<i32>().ok())
             .filter(|&value| value >= 0)
@@ -61,6 +99,19 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
     if raw_genes.is_empty() {
         return Err(format!("{gff_path}: no genes found."));
     }
+
+    Ok(raw_genes)
+}
+
+/// Load gene positions and deduplicate hits before grouping by chromosome pair.
+pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
+    let (gff_path, blast_path) = params.inputs.clone().unwrap_or_else(|| {
+        (
+            classic_path(&params.prefix, "gff"),
+            classic_path(&params.prefix, "blast"),
+        )
+    });
+    let raw_genes = positions(&gff_path, params)?;
 
     // Sort all genes by `(mol, mid, name)` (exact `geneCmp` order in MCScanX `struct.h`).
     let mut sorted_raw: Vec<(String, i32, String)> = raw_genes
@@ -101,15 +152,13 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
 
     // Read BLAST file (`-outfmt 6` / `-m8`), deduplicating unordered gene pairs with min e-value.
     println!("Reading BLAST file and pre-processing");
-    let blast_path = format!("{}.blast", params.prefix);
-    let blast_file = File::open(&blast_path)
-        .map_err(|e| format!("Can't open {} to read: {}", blast_path, e))?;
-    let mut blast_reader = BufReader::with_capacity(4 << 20, blast_file);
-
+    let mut blast_reader = reader(&blast_path)?;
+    let mut line = String::with_capacity(256);
     let mut blast_map: FxHashMap<u64, f64> = FxHashMap::default();
     let mut total_blast_records: usize = 0;
-    row = 0;
-    blank = false;
+    let mut row = 0usize;
+    let mut blank = false;
+    let mut matched = 0usize;
 
     loop {
         line.clear();
@@ -132,11 +181,17 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
         let g1 = cols.next().unwrap_or("");
         let g2 = cols.next().unwrap_or("");
         if g1.is_empty() || g2.is_empty() {
-            return Err(format!("{blast_path}:{row}: expected tab-separated query and subject IDs."));
+            return Err(format!(
+                "{blast_path}:{row}: expected tab-separated query and subject IDs."
+            ));
         }
-        let evalue = cols.nth(8).and_then(|s| s.trim().parse::<f64>().ok())
+        let evalue = cols
+            .nth(8)
+            .and_then(|s| s.trim().parse::<f64>().ok())
             .filter(|value| value.is_finite() && *value >= 0.0)
-            .ok_or_else(|| format!("{blast_path}:{row}: expected a finite nonnegative E-value in column 11."))?;
+            .ok_or_else(|| {
+                format!("{blast_path}:{row}: expected a finite nonnegative E-value in column 11.")
+            })?;
         if g1 == g2 {
             continue;
         }
@@ -152,6 +207,7 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
             None => continue,
         };
 
+        matched += 1;
         let (lo, hi) = if id1 < id2 { (id1, id2) } else { (id2, id1) };
         let key = ((lo as u64) << 32) | (hi as u64);
 
@@ -168,6 +224,17 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
     drop(name_to_id);
 
     println!("Generating BLAST list");
+    if params.format != crate::annotation::Format::Classic {
+        if matched == 0 {
+            return Err(format!(
+                "{blast_path}: no usable ID pairs. Check --feature, --id-attr and BLAST IDs."
+            ));
+        }
+        if matched != total_blast_records {
+            eprintln!("Warning: {matched}/{total_blast_records} non-self BLAST rows have both IDs in the annotation.");
+        }
+    }
+
     let mut matches: Vec<BlastMatch> = Vec::with_capacity(blast_map.len());
     let mut pair_buckets: FxHashMap<(u32, u32), Vec<u32>> = FxHashMap::default();
 
@@ -207,7 +274,10 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
 
     let selected_num = matches.len();
     let discarded = total_blast_records.saturating_sub(selected_num);
-    println!("{} matches imported ({} discarded)", selected_num, discarded);
+    println!(
+        "{} matches imported ({} discarded)",
+        selected_num, discarded
+    );
 
     // Sort `mol_pairs` in exact ASCII lexicographic order of `"mol1&mol2"`
     // to match MCScanX's `std::map<string, int>` iteration order bit-for-bit.

@@ -1,0 +1,252 @@
+use flate2::{write::GzEncoder, Compression};
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+const GFF: &str = include_str!("../examples/tiny.gff");
+const GFF3: &str = include_str!("../examples/tiny.gff3");
+const HITS: &str = include_str!("../examples/tiny.blast");
+const EXPECTED: &[u8] = include_bytes!("../examples/tiny.expected");
+
+fn gzip(bytes: &[u8]) -> Vec<u8> {
+    let mut enc = GzEncoder::new(Vec::new(), Compression::fast());
+    enc.write_all(bytes).unwrap();
+    enc.finish().unwrap()
+}
+
+struct Case(PathBuf);
+impl Case {
+    fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path =
+            std::env::temp_dir().join(format!("mcscanx-pipeline-{}-{id}", std::process::id()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+    fn put(&self, path: &str, data: impl AsRef<[u8]>) {
+        fs::write(self.0.join(path), data).unwrap();
+    }
+    fn read(&self, path: &str) -> Vec<u8> {
+        fs::read(self.0.join(path)).unwrap()
+    }
+    fn run(&self, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_mcscanx-rs"))
+            .current_dir(&self.0)
+            .args(args)
+            .output()
+            .unwrap()
+    }
+    fn ok(&self, args: &[&str]) {
+        let out = self.run(args);
+        assert!(out.status.success(), "{args:?} {out:?}");
+    }
+    fn fail(&self, args: &[&str]) {
+        let out = self.run(args);
+        assert_eq!(out.status.code(), Some(1), "{args:?} {out:?}");
+        assert!(!self.0.join("out.collinearity").exists());
+    }
+}
+
+impl Drop for Case {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+#[test]
+fn explicit_inputs_gff3_bed_and_concatenated_gzip_are_equivalent() {
+    let c = Case::new();
+    c.put("a.gff3.gz", gzip(GFF3.as_bytes()));
+    c.put("table.gz", gzip(GFF.as_bytes()));
+    let mut bed = String::from("track name=example\n");
+    for line in GFF.lines() {
+        let x: Vec<_> = line.split('\t').collect();
+        bed.push_str(&format!(
+            "{}\t{}\t{}\t{}\t0\t-\n",
+            x[0],
+            x[2].parse::<i32>().unwrap() - 1,
+            x[3],
+            x[1]
+        ));
+    }
+    c.put("a.bed.gz", gzip(bed.as_bytes()));
+    let (a, b) = HITS.as_bytes().split_at(91);
+    c.put("pairs.tsv.gz", [gzip(a), gzip(b)].concat());
+    for (flag, path, prefix) in [
+        ("--gff", "a.gff3.gz", "one/a"),
+        ("--bed", "a.bed.gz", "two/b"),
+        ("--gff", "table.gz", "three/c"),
+    ] {
+        c.ok(&[
+            flag,
+            path,
+            "--blast",
+            "pairs.tsv.gz",
+            "--out",
+            prefix,
+            "--threads",
+            "2",
+            "--tsv",
+            "-a",
+        ]);
+        assert_eq!(c.read(&format!("{prefix}.collinearity")), EXPECTED);
+        assert!(!c.0.join(format!("{prefix}.html")).exists());
+    }
+    let table = c.read("one/a.tsv");
+    assert_eq!(table, c.read("two/b.tsv"));
+    assert_eq!(table, c.read("three/c.tsv"));
+    let text = std::str::from_utf8(&table).unwrap();
+    assert_eq!(text.lines().count(), 13);
+    assert_eq!(text.lines().next().unwrap(),"block_id\tchr1\tgene1\tpos1\tchr2\tgene2\tpos2\tstrand\tblock_score\tblock_evalue\thit_evalue");
+    for (i, row) in text.lines().skip(1).enumerate() {
+        let n = i + 1;
+        let pos = n * 1000;
+        assert_eq!(
+            row,
+            format!("0\taa1\taa{n:02}\t{pos}\tbb1\tbb{n:02}\t{pos}\t+\t600.0\t1.2e-14\t1e-50")
+        );
+    }
+}
+
+#[test]
+fn transcript_selection_and_compressed_converter_use_the_same_ids() {
+    let c = Case::new();
+    let source = GFF3
+        .replace("\tgene\t", "\tmRNA\t")
+        .replace("ID=", "Name=rna:");
+    c.put("a.gz", gzip(source.as_bytes()));
+    c.put("b.gz", gzip(HITS.as_bytes()));
+    let opts = [
+        "--feature",
+        "mRNA",
+        "--id-attr",
+        "Name",
+        "--strip-id-prefix",
+        "rna:",
+    ];
+    let out = Command::new(env!("CARGO_BIN_EXE_mcscanx-gff3"))
+        .current_dir(&c.0)
+        .args(["a.gz", "--check-blast", "b.gz", "-o", "converted.gff"])
+        .args(opts)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(c.read("converted.gff"), GFF.as_bytes());
+    c.ok(&[
+        &["--gff3", "a.gz", "--blast", "b.gz", "--out", "demo", "-a"][..],
+        &opts,
+    ]
+    .concat());
+    assert_eq!(c.read("demo.collinearity"), EXPECTED);
+}
+
+#[test]
+fn no_html_preserves_tandems_and_pairwise_still_skips_them() {
+    let c = Case::new();
+    let blast = format!("{HITS}aa01\taa02\t99\t1\t0\t0\t1\t1\t1\t1\t1e-10\t7\n");
+    for prefix in ["classic", "pairs", "tandems"] {
+        c.put(&format!("{prefix}.gff"), GFF);
+        c.put(&format!("{prefix}.blast"), &blast);
+    }
+    c.ok(&["classic"]);
+    c.ok(&["tandems", "--no-html", "--tsv"]);
+    c.ok(&["pairs", "--no-html", "-a"]);
+    assert_eq!(c.read("classic.tandem"), b"aa01,aa02\n");
+    assert_eq!(c.read("classic.tandem"), c.read("tandems.tandem"));
+    assert!(c.0.join("classic.html/aa1.html").exists());
+    for prefix in ["pairs", "tandems"] {
+        assert!(!c.0.join(format!("{prefix}.html")).exists());
+        assert_eq!(
+            c.read("classic.collinearity"),
+            c.read(&format!("{prefix}.collinearity"))
+        );
+    }
+    assert!(!c.0.join("pairs.tandem").exists());
+    assert!(!c.0.join("classic.tsv").exists());
+}
+
+#[test]
+fn prefix_prefers_plain_files_and_gzip_corruption_is_reported() {
+    let c = Case::new();
+    c.put("out.gff.gz", gzip(GFF.as_bytes()));
+    let mut data = gzip(HITS.as_bytes());
+    data.pop();
+    c.put("out.blast.gz", data);
+    c.fail(&["out", "-a"]);
+    c.put("out.blast.gz", gzip(HITS.as_bytes()));
+    c.ok(&["out", "-a"]);
+    assert_eq!(c.read("out.collinearity"), EXPECTED);
+    c.put("out.gff.gz", b"not gzip");
+    c.put("out.gff", GFF);
+    c.ok(&["out", "-a"]);
+    assert_eq!(c.read("out.collinearity"), EXPECTED);
+}
+
+#[test]
+fn reject_invalid_intervals_ambiguous_ids_missing_overlap_and_output_collisions() {
+    let c = Case::new();
+    c.put("hits", HITS);
+    for bed in [
+        "x\t0\t0\ta",
+        "x\t-1\t3\ta",
+        "x\t3\t5",
+        "x\t0\t5\t.",
+        "x\t0\t3\ta\nx\t4\t10\ta",
+        "x\t0\t5\tabsent",
+        "x\t0\t2147483648\tid",
+    ] {
+        c.put("genes", bed);
+        c.fail(&["--bed", "genes", "--blast", "hits", "--out", "out"]);
+    }
+    c.put("genes", GFF3);
+    for args in [
+        vec!["--gff3", "genes", "--out", "out"],
+        vec![
+            "--gff3", "genes", "--bed", "genes", "--blast", "hits", "--out", "out",
+        ],
+        vec![
+            "prefix", "--gff3", "genes", "--blast", "hits", "--out", "out",
+        ],
+        vec![
+            "--gff3",
+            "genes",
+            "--blast",
+            "hits",
+            "--out",
+            "out",
+            "--feature",
+            "CDS",
+        ],
+        vec![
+            "--gff3",
+            "genes",
+            "--blast",
+            "hits",
+            "--out",
+            "out",
+            "--threads",
+            "0",
+        ],
+        vec!["--gff3", "-", "--blast", "-", "--out", "out"],
+        vec![
+            "--bed",
+            "genes",
+            "--blast",
+            "hits",
+            "--out",
+            "out",
+            "--feature",
+            "gene",
+        ],
+    ] {
+        c.fail(&args);
+    }
+    c.put("out.tsv", HITS);
+    c.fail(&[
+        "--gff3", "genes", "--blast", "out.tsv", "--out", "out", "--tsv",
+    ]);
+    assert_eq!(c.read("out.tsv"), HITS.as_bytes());
+}

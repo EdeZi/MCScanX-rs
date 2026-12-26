@@ -88,7 +88,13 @@ pub type FxHashMap<K, V> = HashMap<K, V, FxBuildHasher>;
 /// MCScanX-compatible execution parameters.
 #[derive(Debug, Clone)]
 pub struct Params {
+    /// Output prefix, also used to locate classic inputs unless paths are explicit.
     pub prefix: String,
+    pub inputs: Option<(String, String)>,
+    pub format: crate::annotation::Format,
+    pub selection: crate::annotation::Selection,
+    pub no_html: bool,
+    pub tsv: bool,
     pub match_score: i32,
     pub match_size: i32,
     pub gap_penalty: i32,
@@ -113,6 +119,11 @@ impl Default for Params {
         let match_size = 5;
         Self {
             prefix: String::new(),
+            inputs: None,
+            format: Default::default(),
+            selection: Default::default(),
+            no_html: false,
+            tsv: false,
             match_score,
             match_size,
             gap_penalty: -1,

@@ -17,7 +17,10 @@ struct Endpoint {
 
 fn html_text(name: &str) -> std::borrow::Cow<'_, str> {
     if name.contains(['&', '<', '>']) {
-        name.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").into()
+        name.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .into()
     } else {
         name.into()
     }
@@ -134,50 +137,7 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
         depth.push(c.iter().filter(|&&v| v != 0).count());
     }
 
-    let mut tandem_pairs: Vec<(u32, u32)> = Vec::new();
-    for bm in &dataset.matches {
-        let g1 = &dataset.genes[bm.gene1_id as usize];
-        let g2 = &dataset.genes[bm.gene2_id as usize];
-        if g1.mol_id == g2.mol_id && (g2.gene_id as i64 - g1.gene_id as i64).abs() == 1 {
-            is_tandem[g1.gene_id as usize] = true;
-            is_tandem[g2.gene_id as usize] = true;
-            tandem_pairs.push((bm.gene1_id, bm.gene2_id));
-        }
-    }
-
-    if !tandem_pairs.is_empty() {
-        // Sort in exact MCScanX `blast_map` key order (`min(name1,name2) + "&" + max(name1,name2)`).
-        tandem_pairs.sort_unstable_by(|&(a1, a2), &(b1, b2)| {
-            let (na1, na2) = {
-                let x = dataset.genes[a1 as usize].name.as_str();
-                let y = dataset.genes[a2 as usize].name.as_str();
-                if x < y { (x, y) } else { (y, x) }
-            };
-            let (nb1, nb2) = {
-                let x = dataset.genes[b1 as usize].name.as_str();
-                let y = dataset.genes[b2 as usize].name.as_str();
-                if x < y { (x, y) } else { (y, x) }
-            };
-            na1.as_bytes()
-                .cmp(nb1.as_bytes())
-                .then_with(|| na2.as_bytes().cmp(nb2.as_bytes()))
-        });
-
-        let tandem_path = format!("{}.tandem", prefix);
-        println!("Tandem pairs written to {}", tandem_path);
-        let f = File::create(&tandem_path)
-            .map_err(|e| format!("Can't open {} to write: {}", tandem_path, e))?;
-        let mut w = BufWriter::new(f);
-        for (g1, g2) in tandem_pairs {
-            writeln!(
-                w,
-                "{},{}",
-                dataset.genes[g1 as usize].name, dataset.genes[g2 as usize].name
-            )
-            .map_err(|e| e.to_string())?;
-        }
-        w.flush().map_err(|e| e.to_string())?;
-    }
+    write_tandems(prefix, dataset, &mut is_tandem)?;
 
     // 4. Write HTML files in `<prefix>.html/`.
     println!("Writing multiple syntenic blocks to HTML files");
@@ -213,11 +173,17 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
 
         if let Some(w) = cur_writer.as_mut() {
             let gid = g.gene_id as usize;
-            let color = if is_tandem[gid] { "'#ee0000'" } else { "'#dddddd'" };
+            let color = if is_tandem[gid] {
+                "'#ee0000'"
+            } else {
+                "'#dddddd'"
+            };
             write!(
                 w,
                 "<tr align='center'><td>{}</td><td bgcolor={}>{}</td>",
-                depth[gid], color, html_text(&g.name)
+                depth[gid],
+                color,
+                html_text(&g.name)
             )
             .map_err(|e| e.to_string())?;
             for &val in &cursors[gid] {
@@ -229,11 +195,13 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
                 } else if val > 1 {
                     let pid = (val - 2) as usize;
                     let g2 = &dataset.genes[dataset.matches[pid].gene2_id as usize].name;
-                    write!(w, "<td bgcolor='#ffff99'>{}</td>", html_text(g2)).map_err(|e| e.to_string())?;
+                    write!(w, "<td bgcolor='#ffff99'>{}</td>", html_text(g2))
+                        .map_err(|e| e.to_string())?;
                 } else {
                     let pid = (-val - 2) as usize;
                     let g1 = &dataset.genes[dataset.matches[pid].gene1_id as usize].name;
-                    write!(w, "<td bgcolor='#ffff99'>{}</td>", html_text(g1)).map_err(|e| e.to_string())?;
+                    write!(w, "<td bgcolor='#ffff99'>{}</td>", html_text(g1))
+                        .map_err(|e| e.to_string())?;
                 }
             }
             for _ in cursors[gid].len()..max_level {
@@ -245,6 +213,68 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
 
     if let Some(mut w) = cur_writer.take() {
         writeln!(w, "<html><table>").map_err(|e| e.to_string())?;
+        w.flush().map_err(|e| e.to_string())?;
+    }
+
+    Ok(())
+}
+
+/// Write adjacent pairs without requiring alignment tracks in --no-html mode.
+pub fn write_tandems(
+    prefix: &str,
+    dataset: &Dataset,
+    is_tandem: &mut [bool],
+) -> Result<(), String> {
+    let mut tandem_pairs: Vec<(u32, u32)> = Vec::new();
+    for bm in &dataset.matches {
+        let g1 = &dataset.genes[bm.gene1_id as usize];
+        let g2 = &dataset.genes[bm.gene2_id as usize];
+        if g1.mol_id == g2.mol_id && (g2.gene_id as i64 - g1.gene_id as i64).abs() == 1 {
+            is_tandem[g1.gene_id as usize] = true;
+            is_tandem[g2.gene_id as usize] = true;
+            tandem_pairs.push((bm.gene1_id, bm.gene2_id));
+        }
+    }
+
+    if !tandem_pairs.is_empty() {
+        // Sort in exact MCScanX `blast_map` key order (`min(name1,name2) + "&" + max(name1,name2)`).
+        tandem_pairs.sort_unstable_by(|&(a1, a2), &(b1, b2)| {
+            let (na1, na2) = {
+                let x = dataset.genes[a1 as usize].name.as_str();
+                let y = dataset.genes[a2 as usize].name.as_str();
+                if x < y {
+                    (x, y)
+                } else {
+                    (y, x)
+                }
+            };
+            let (nb1, nb2) = {
+                let x = dataset.genes[b1 as usize].name.as_str();
+                let y = dataset.genes[b2 as usize].name.as_str();
+                if x < y {
+                    (x, y)
+                } else {
+                    (y, x)
+                }
+            };
+            na1.as_bytes()
+                .cmp(nb1.as_bytes())
+                .then_with(|| na2.as_bytes().cmp(nb2.as_bytes()))
+        });
+
+        let tandem_path = format!("{}.tandem", prefix);
+        println!("Tandem pairs written to {}", tandem_path);
+        let f = File::create(&tandem_path)
+            .map_err(|e| format!("Can't open {} to write: {}", tandem_path, e))?;
+        let mut w = BufWriter::new(f);
+        for (g1, g2) in tandem_pairs {
+            writeln!(
+                w,
+                "{},{}",
+                dataset.genes[g1 as usize].name, dataset.genes[g2 as usize].name
+            )
+            .map_err(|e| e.to_string())?;
+        }
         w.flush().map_err(|e| e.to_string())?;
     }
 

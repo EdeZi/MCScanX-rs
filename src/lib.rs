@@ -1,5 +1,6 @@
-pub mod cli;
+pub mod annotation;
 mod chain_order;
+pub mod cli;
 pub mod dagchainer;
 pub mod io;
 pub mod msa;
@@ -25,7 +26,34 @@ pub struct RunStats {
 pub fn run(params: &Params) -> Result<RunStats, String> {
     let t0 = Instant::now();
 
+    // Explicit inputs can have any name, including the name of an output.
+    // Require a fresh destination before creating any result in this mode.
+    if params.inputs.is_some() {
+        let mut suffixes = vec!["collinearity"];
+        if params.tsv {
+            suffixes.push("tsv");
+        }
+        if !params.is_pairwise {
+            suffixes.push("tandem");
+            if !params.no_html {
+                suffixes.push("html");
+            }
+        }
+        for ext in suffixes {
+            let path = format!("{}.{ext}", params.prefix);
+            if std::fs::symlink_metadata(&path).is_ok() {
+                return Err(format!(
+                    "{path} already exists. Choose a fresh --out prefix."
+                ));
+            }
+        }
+    }
     let dataset = io::load_dataset(params)?;
+    if params.inputs.is_some() {
+        if let Some(dir) = std::path::Path::new(&params.prefix).parent() {
+            std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        }
+    }
     let align_fn = format!("{}.collinearity", params.prefix);
 
     println!(
@@ -45,7 +73,17 @@ pub fn run(params: &Params) -> Result<RunStats, String> {
         align_fn, elapsed_col
     );
 
-    if !params.is_pairwise {
+    if params.tsv {
+        let path = format!("{}.tsv", params.prefix);
+        output::write_tsv(&path, &dataset, &segs).map_err(|e| format!("{path}: {e}"))?;
+    }
+    if !params.is_pairwise && params.no_html {
+        msa::write_tandems(
+            &params.prefix,
+            &dataset,
+            &mut vec![false; dataset.genes.len()],
+        )?;
+    } else if !params.is_pairwise {
         msa::run_msa(&params.prefix, &dataset, &segs)?;
         let elapsed_tot = t0.elapsed().as_secs_f64();
         println!("Done! [{:.3} seconds elapsed]", elapsed_tot);

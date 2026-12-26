@@ -1,3 +1,4 @@
+use crate::annotation::Format;
 use crate::types::Params;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -30,6 +31,21 @@ pub fn print_help(prog: &str) {
         def.overlap_window,
         def.threads
     );
+    println!(
+        "
+Pipeline mode (use a fresh output prefix):
+  {prog} (--gff FILE | --gff3 FILE | --bed FILE) --blast FILE --out PREFIX [options]
+  --gff reads MCScanX positions or *.gff3. Use --gff3 for any GFF3 filename.
+  --bed reads BED4+ with unique IDs. Input files ending in .gz are decompressed.
+  --feature gene|mRNA|transcript  Choose GFF3 records (default gene)
+  --id-attr KEY                   GFF3 ID attribute (default ID)
+  --strip-id-prefix TEXT          Remove a required literal GFF3 ID prefix
+
+Also available in classic mode:
+  --threads N   Alias for -t
+  --no-html     Keep tandem pairs, skip HTML layout
+  --tsv         Also write PREFIX.tsv with one row per anchor"
+    );
 }
 
 /// Parses MCScanX-compatible CLI flags (supporting flags before or after `prefix_fn`,
@@ -49,6 +65,8 @@ where
     let mut params = Params::default();
     let mut prefix: Option<String> = None;
     let mut i = 1usize;
+    let (mut annotation, mut blast, mut output) = (None, None, None);
+    let mut seen = std::collections::HashSet::new();
     let mut positional_only = false;
 
     while i < argv.len() {
@@ -65,7 +83,10 @@ where
             return Ok(None);
         }
         if arg == "-v" || arg == "--version" {
-            println!("mcscanx-rs {} (independent MCScanX collinearity engine)", VERSION);
+            println!(
+                "mcscanx-rs {} (independent MCScanX collinearity engine)",
+                VERSION
+            );
             return Ok(None);
         }
         if arg == "-a" {
@@ -80,6 +101,51 @@ where
         }
         if arg == "--stable-ties" {
             params.stable_ties = true;
+            i += 1;
+            continue;
+        }
+        if arg.starts_with("--") && arg != "--" {
+            if !seen.insert(arg.as_str()) {
+                return Err(format!("Repeated option {arg}"));
+            }
+            let mut value = || -> Result<String, String> {
+                i += 1;
+                argv.get(i)
+                    .filter(|v| !v.is_empty() && !v.starts_with("--"))
+                    .cloned()
+                    .ok_or_else(|| format!("{arg} requires a value"))
+            };
+            match arg.as_str() {
+                "--gff" | "--gff3" | "--bed" => {
+                    let path = value()?;
+                    if annotation.is_some() {
+                        return Err("Choose one of --gff, --gff3 or --bed".into());
+                    }
+                    let name = path.strip_suffix(".gz").unwrap_or(&path);
+                    params.format = match arg.as_str() {
+                        "--bed" => Format::Bed,
+                        "--gff3" => Format::Gff3,
+                        _ if name.ends_with(".gff3") => Format::Gff3,
+                        _ => Format::Classic,
+                    };
+                    annotation = Some(path);
+                }
+                "--blast" => blast = Some(value()?),
+                "--out" => output = Some(value()?),
+                "--feature" => params.selection.feature = value()?,
+                "--id-attr" => params.selection.attribute = value()?,
+                "--strip-id-prefix" => params.selection.strip = value()?,
+                "--threads" => {
+                    params.threads = value()?
+                        .parse::<usize>()
+                        .ok()
+                        .filter(|n| *n > 0)
+                        .ok_or("--threads requires a positive integer")?;
+                }
+                "--no-html" => params.no_html = true,
+                "--tsv" => params.tsv = true,
+                _ => return Err(format!("Unknown option '{arg}'.")),
+            }
             i += 1;
             continue;
         }
@@ -134,9 +200,9 @@ where
                                 .map_err(|_| format!("Invalid integer for -w: '{}'", val_str))?;
                         }
                         't' => {
-                            let t = val_str
-                                .parse::<usize>()
-                                .map_err(|_| format!("Invalid thread count for -t: '{}'", val_str))?;
+                            let t = val_str.parse::<usize>().map_err(|_| {
+                                format!("Invalid thread count for -t: '{}'", val_str)
+                            })?;
                             if t == 0 {
                                 return Err("Option -t must be >= 1.".to_string());
                             }
@@ -160,8 +226,31 @@ where
         i += 1;
     }
 
-    let prefix = prefix.ok_or_else(|| "Please enter your input file".to_string())?;
-    params.prefix = prefix;
+    params.prefix = match (prefix, annotation, blast, output) {
+        (Some(p), None, None, None) => p,
+        (None, Some(a), Some(b), Some(out)) => {
+            if a == "-" && b == "-" {
+                return Err("Only one input may use standard input".into());
+            }
+            if out == "-" || out.ends_with(std::path::is_separator) {
+                return Err("--out requires a file prefix".into());
+            }
+            params.inputs = Some((a,b));
+            out
+        }
+        _ => return Err("Provide either one classic prefix or --gff/--gff3/--bed FILE --blast FILE --out PREFIX".into()),
+    };
+    if params.format != Format::Gff3
+        && ["--feature", "--id-attr", "--strip-id-prefix"]
+            .iter()
+            .any(|k| seen.contains(k))
+    {
+        return Err(
+            "Feature and ID options require GFF3. Use --gff3 FILE for a nonstandard filename."
+                .into(),
+        );
+    }
+    params.selection.validate()?;
     if !(0..=2).contains(&params.in_synteny) {
         return Err("Option -b must be 0, 1 or 2.".into());
     }
@@ -174,9 +263,13 @@ where
     if params.max_gaps < 0 || params.overlap_window < 0 {
         return Err("Options -m and -w must be nonnegative.".into());
     }
-    params.cutoff_score = params.match_score.checked_mul(params.match_size)
+    params.cutoff_score = params
+        .match_score
+        .checked_mul(params.match_size)
         .ok_or("Product of -k and -s exceeds the 32-bit score range.")?;
-    params.max_gaps.checked_mul(params.gap_penalty)
+    params
+        .max_gaps
+        .checked_mul(params.gap_penalty)
         .ok_or("Product of -m and -g exceeds the 32-bit score range.")?;
     Ok(Some(params))
 }
