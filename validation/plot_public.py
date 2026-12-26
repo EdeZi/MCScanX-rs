@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the public speedup chart from the archived individual timings."""
+import argparse
 import csv
 from collections import Counter, defaultdict
 from html import escape
@@ -73,4 +74,7 @@ def chart():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", choices=("0.2.1", "0.4.0"), default="0.2.1")
+    STEM = ROOT / f"public-{parser.parse_args().version}.tsv"
     STEM.with_suffix(".svg").write_text(chart(), encoding="utf-8")

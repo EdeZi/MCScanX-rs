@@ -5,11 +5,11 @@
 
 Find syntenic blocks from gene positions and BLAST hits. **MCScanX-rs** is an independent, multithreaded Rust implementation of the [MCScanX](https://github.com/wyp1125/MCScanX) collinearity engine. It writes `.collinearity` files for existing pipelines.
 
-[Usage](USAGE.md) · [GFF3 conversion](USAGE.md#gff3-conversion) · [Benchmarks](BENCHMARKS.md) · [Changelog](CHANGELOG.md)
+[Usage](USAGE.md) · [Pipeline inputs](USAGE.md#explicit-inputs-and-output-prefix) · [Benchmarks](BENCHMARKS.md) · [Changelog](CHANGELOG.md)
 
 ## Install and try it
 
-With [Rust and Cargo](https://www.rust-lang.org/tools/install) and a system linker installed, run the following in a terminal. Both commands use only the Rust standard library.
+With [Rust and Cargo](https://www.rust-lang.org/tools/install) and a system linker installed, run the following in a terminal. The first build downloads the locked gzip dependencies.
 
 ```bash
 git clone https://github.com/EdeZi/MCScanX-rs.git
@@ -30,19 +30,20 @@ mcscanx-rs genomes -a -t 4
 
 This writes `genomes.collinearity`. Omit `-a` for alignment HTML and tandem pairs. Use `--legacy-evalue` for the calculation before [MCScanX PR #77](https://github.com/wyp1125/MCScanX/pull/77).
 
-**Starting from GFF3?** If the `ID` values on your gene rows match the BLAST identifiers, prepare the position table first.
+**Starting from GFF3 or BED?** Use explicit paths, including compressed inputs. The example below expects BLAST identifiers matching the GFF3 gene IDs.
 
 ```bash
-mcscanx-gff3 annotation.gff3 --check-blast genomes.blast -o genomes.gff
+mcscanx-rs --gff3 genes.gff3.gz --blast hits.tsv.gz --out results/demo \
+  --threads 4 --no-html --tsv
 ```
 
-For transcript IDs or multiple species, see the [conversion examples](USAGE.md#gff3-conversion).
+This keeps tandem pairs and writes a table with one row per anchor alongside `demo.collinearity`. See [BED, transcript IDs and file formats](USAGE.md#explicit-inputs-and-output-prefix).
 
 ## How closely does it match?
 
-**32 of 32 primary comparisons were byte-identical** across four public datasets, two pinned C++ versions, pairwise and full output, and 1 or 4 Rust threads. In modern pairwise mode the engine was **3.57–6.36× faster** at one thread and **5.00–8.00× faster** at four in the [public benchmark](BENCHMARKS.md). Performance depends on how matches are distributed across chromosome pairs.
+**32 of 32 primary comparisons were byte-identical** across four public examples, two pinned C++ versions, pairwise and full output, and 1 or 4 Rust threads. In the [0.4.0 benchmark](validation/results/public-0.4.0.md), modern pairwise runs were **3.44–6.52× faster** at one thread and **4.58–8.26× faster** at four. Results depend on the input and machine.
 
-A separate [11-genome comparison](validation/results/cluster-13465875.md) found differences with a historical C++ binary. Two isolated cases match both pinned references. Full equivalence on those 11 genomes remains open. Use the [original toolkit](https://github.com/wyp1125/MCScanX) for `MCScanX_h`, `duplicate_gene_classifier` and downstream utilities.
+On a separate [11-genome dataset](validation/results/cluster-13465876.md), version 0.2.1 matched both pinned C++ outputs. An older cluster executable with unknown build settings produced different blocks. Use the [original toolkit](https://github.com/wyp1125/MCScanX) for `MCScanX_h`, `duplicate_gene_classifier` and downstream utilities.
 
 ## Cite both projects
 

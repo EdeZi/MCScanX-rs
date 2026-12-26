@@ -31,7 +31,8 @@ jobs:
           bash -n validation/submit_release.sh
           bash -n validation/submit_release.sh
           python3 validation/plot_public.py
-          git diff --exit-code -- validation/results/public-0.2.1.svg
+          python3 validation/plot_public.py --version 0.4.0
+          git diff --exit-code -- validation/results/public-0.2.1.svg validation/results/public-0.4.0.svg
           bash -n validation/run_d3_pinned.slurm
       - name: Build pinned C++ references with optimization
         run: bash validation/build_references.sh "$RUNNER_TEMP/mcscanx-references"

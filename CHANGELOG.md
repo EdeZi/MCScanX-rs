@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-26
+
+- Read GFF3 and named BED intervals directly with explicit input paths and an output prefix. Stream gzip files, including concatenated members. The classic prefix and the standalone GFF3 converter remain available.
+- Add `--threads`, `--no-html` (retain tandem pairs) and `--tsv` (ordered anchor occurrences). See [pipeline examples](USAGE.md#explicit-inputs-and-output-prefix).
+- The first build now uses Cargo to fetch the locked pure-Rust gzip dependencies. Run `cargo fetch --locked` before an offline build.
+- Compare [classic and compressed runs](validation/results/public-0.4.0.md) with archived outputs and test Windows builds. The chaining, tie ordering and E-value algorithms are unchanged.
+- Complete the [0.2.1 comparison on 11 genomes](validation/results/cluster-13465876.md). Both pinned C++ outputs matched. The earlier cluster module remains a distinct reference.
+
 ## 0.3.0 — 2026-12-24
 
 - Install a separate [GFF3 converter](USAGE.md#gff3-conversion) with explicit feature and ID selection, multiple species, optional BLAST coverage checks and no overwrites. The classic collinearity engine is unchanged.

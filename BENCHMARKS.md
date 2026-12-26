@@ -2,6 +2,11 @@
 
 [Quick start](README.md) · [Reproduce the comparison](#reproduce-the-comparison) · [Individual measurements](validation/results/public-0.2.1.tsv) · [Output hashes](validation/results/public-0.2.1.json)
 
+## Current checks
+
+- [MCScanX-rs 0.4.0](validation/results/public-0.4.0.md) covers the classic command, direct GFF3 and BED input, compressed files, tandem pairs and TSV coordinates.
+- [Full 11-genome comparison](validation/results/cluster-13465876.md) on version 0.2.1 matched both pinned C++ references. The modern run took 29,221.18 s in C++ and 56.28 s in Rust on one CPU. These are single observations on project data. The repeated public measurements are more suitable for estimating typical performance.
+
 ## Public datasets · MCScanX-rs 0.2.1
 
 **All 32 primary comparisons produced byte-identical files.** Each of the four [upstream datasets](https://github.com/wyp1125/MCScanX/tree/0956cb8f900c152e2be8ba3196829e50ab454b94/data) was tested with two E-value implementations, two output modes and two Rust thread counts (1 and 4). Each Rust run was compared with the corresponding unmodified MCScanX executable compiled from source.
@@ -78,6 +83,6 @@ Omit `--benchmark` for the 32 primary comparisons. Inspect `validation-runs/publ
 | Dataset | Evidence |
 | :--- | :--- |
 | D1 and D2 · 64,852 and 253,681 genes | [24 exact pairwise comparisons](validation/results/cluster-12995787.md) with the pinned sources, 1 and 8 Rust threads, three repetitions in both modes. |
-| D3 · 1,529,926 genes, 11 genomes | [Deterministic Rust output](validation/results/cluster-12996148.md). Both legacy files contained 259,755 blocks, but 908 signatures differed on each side, with 336 missing and 330 extra anchor occurrences in Rust. The [historical C++ build](validation/results/cluster-12973674.md) has unknown source and flags. No equivalent-output D3 speedup is reported. |
+| D3 · 1,529,926 genes, 11 genomes | [Deterministic Rust output](validation/results/cluster-12996148.md). Both legacy files contained 259,755 blocks, but 908 signatures differed on each side, with 336 missing and 330 extra anchor occurrences in Rust. The [historical C++ build](validation/results/cluster-12973674.md) has unknown source and flags. That historical binary is excluded from speedup estimates. |
 
-A [0.2.1 diagnostic](validation/results/cluster-13465875.md) reproduced the historical differences on two selected pairs. Rust matched both pinned builds on each pair. The full D3 comparison against both pinned builds remains open. See the [cluster protocol](validation/README.md#release-checks-on-cirad) and [archived benchmarks](validation/results/historical-benchmarks.md).
+A [0.2.1 diagnostic](validation/results/cluster-13465875.md) reproduced the historical differences on two selected pairs. Rust matched both pinned builds on each pair. The [full D3 comparison](validation/results/cluster-13465876.md) subsequently matched both pinned builds. See the [cluster protocol](validation/README.md#release-checks-on-cirad) and [archived benchmarks](validation/results/historical-benchmarks.md).

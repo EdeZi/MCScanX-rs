@@ -6,7 +6,7 @@ Compare MCScanX-rs with two pinned versions of the original C++ engine, and chec
 
 Start with the [public comparison and reproducible benchmark](../BENCHMARKS.md). The four input pairs are already present in the pinned modern source checkout. Their SHA-256 values are in [public_inputs.json](public_inputs.json). `run_public.py` requires the same output file names and bytes for every comparison. The semantic comparator below provides more detail when investigating differences.
 
-See also the [controlled scaling workloads](results/scaling-0.3.0.md), [GFF3 check](results/gff3-0.3.0.md) and [CIRAD replication](results/cluster-13465875.md).
+The [0.4.0 regression tests](results/public-0.4.0.md) also compare archived file hashes and check every TSV anchor against both positions and classic output. See the [full 11-genome comparison](results/cluster-13465876.md), [controlled scaling workloads](results/scaling-0.3.0.md), [GFF3 check](results/gff3-0.3.0.md) and [CIRAD replication](results/cluster-13465875.md).
 
 ## Release checks on CIRAD
 
@@ -15,14 +15,18 @@ The following commands are **project-specific**. They assume the two reference b
 ```bash
 cd /home/grardl/scratch_grardl/MCScanX-rs/repository
 git pull --ff-only
-bash validation/submit_release.sh --full
+bash validation/submit_release.sh --recheck
 ```
 
-Omit `--full` for the first job alone. The helper requires a clean tracked checkout. Inspect local changes before updating. The 0.2.1 checkout includes Cargo.lock.
+The helper requires a clean checkout and runs `cargo fetch --locked` on the login node to fill the shared cache before the offline compute job. It stops before submission if the dependencies cannot be fetched.
+
+**Recommended for a new build:** `--recheck` runs the six release checks and then compares D3 in both modes at 1 and 8 Rust threads against the archived C++ SHA-256 values from array 13465876. It verifies both input files before and after the runs. Require job success, six zero exit codes in `status.tsv` and `"passed": true` with four entries in `validation-runs/release-JOB_ID/d3-recheck/report.json`. This does not remeasure C++.
+
+With no argument the helper runs the six release checks only. Use `--full` instead of `--recheck` only for fresh C++ executions.
 
 1. `run_release.slurm` uses 8 CPUs and 32 GiB with a 48 h limit. It builds Rust offline, verifies the retained C++ binaries, measures all four public examples with 1 and 8 Rust workers and checks both pinned modes on D1/D2. A separate diagnostic isolates two historical D3 differences. Read `validation-runs/release-JOB_ID/status.tsv` and each subdirectory's `report.json`. All six checks must pass. Historical module differences are recorded even when the pinned builds match.
 2. With `--full`, Slurm schedules a two-task array **only after success**. `run_d3_pinned.slurm` compares the full D3 data against the modern and legacy references separately. Each task requests 1 CPU, 64 GiB and a 168 h time limit, reuses the release binary, checks the original input hashes and runs Rust before starting C++. Outputs go to `validation-runs/d3-ARRAY_ID-modern/` and `validation-runs/d3-ARRAY_ID-legacy/`. A single run per program checks file identity. It cannot provide a repeated timing estimate.
-3. `run_pinned.py` requires byte identity and records a semantic comparison for differing files. The 2021 module is a separate historical target. Even a match against both pinned builds would leave any mismatches against that module documented.
+3. `run_pinned.py` requires byte identity and records a semantic comparison for differing files. The 2021 module is a separate historical target. The full pinned results and the historical module discrepancy are recorded separately.
 
 The other sections describe the standalone tools and earlier campaigns.
 
