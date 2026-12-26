@@ -50,5 +50,11 @@ done
 record pairs validation/run_pair_diagnostic.py "${common[@]}" \
     --report "$PWD/validation-runs/d3-12996148/report.json" \
     --module-cpp /nfs/work/agap_id-bin/img/MCScanX/2/MCScanX
+if [[ $status == 0 && ${2:-} == "--recheck" ]]; then
+    python3 validation/check_regression.py \
+        --rust "$CARGO_TARGET_DIR/release/mcscanx-rs" \
+        --d3-prefix "$data/D3_11gen_rustscan" --threads "$SLURM_CPUS_PER_TASK" \
+        --output "$out/d3-recheck" || status=$?
+fi
 cat "$out/status.tsv"
 exit "$status"

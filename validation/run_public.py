@@ -102,6 +102,13 @@ def run_case(args, data, name, mode, timer, records, *, side=None):
                 records["reference"] = describe(parsed)
                 baseline = group[engine][".collinearity"]
         exact = check_group(group, full, expected_html, baseline)
+        if side is None and full:
+            archive = json.loads((HERE / "results/public-0.2.1.json").read_text())
+            expected = next(row["hashes"] for row in archive["cases"]
+                            if row["case"] == name and row["mode"] == mode)
+            records["matches_archive"] = group["cpp"] == expected
+            if not records["matches_archive"]:
+                raise ValueError(f"{name} {mode} differs from archived public output")
         if not exact:
             for engine in ENGINES[1:]:
                 keys = set(group["cpp"]) | set(group[engine])

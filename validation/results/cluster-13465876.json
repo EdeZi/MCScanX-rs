@@ -1,0 +1,131 @@
+{
+  "job_id": "13465876",
+  "version": "0.2.1",
+  "rust_commit": "af4be4a6704f09feb0ad3a24e2b3a04700ebb604",
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)",
+  "compiler": "g++ (GCC) 14.3.0 -O3 -std=c++11",
+  "rust_sha256": "54ff49cae75ebf5e45dafd6401d59367d44ed75b4a13a42d85336dfe2d52a421",
+  "input_before": {
+    ".blast": {
+      "sha256": "476c63a6036d632c9ce592d7d3bd9efea114fd5a220659a6c3c3745bed8f5f7c",
+      "bytes": 5704268390
+    },
+    ".gff": {
+      "sha256": "25858aa54e122bbb672b7359e917f74221fa877970b0079d2ff176f604ff93d2",
+      "bytes": 80558415
+    }
+  },
+  "modes": {
+    "modern": {
+      "task": 0,
+      "slurm_state": "COMPLETED",
+      "slurm_wall_time": "08:09:26",
+      "allocated_cpus": 1,
+      "requested_memory_gib": 64,
+      "report_sha256": "828d66357b36f705ff74a6b2ea5fdd43ba09af507b42154cdbba976d4d7bfe15",
+      "reference_commit": "0956cb8f900c152e2be8ba3196829e50ab454b94",
+      "cpp_sha256": "71d00f6b8dfa73455006637bbce597182264ac6e7a30778f17d3ddf8a6f843d3",
+      "cpp": {
+        "arguments": [
+          "case",
+          "-a"
+        ],
+        "gnu_time_seconds": 29221.18,
+        "max_rss_kib": 15948348,
+        "returncode": 0,
+        "output_sha256": {
+          ".collinearity": "f5808c8974028d745752478526c06789dc692f4257ae23197592fec417383622"
+        }
+      },
+      "rust_1": {
+        "arguments": [
+          "case",
+          "-a",
+          "-t",
+          "1"
+        ],
+        "gnu_time_seconds": 56.28,
+        "max_rss_kib": 2283632,
+        "returncode": 0,
+        "output_sha256": {
+          ".collinearity": "f5808c8974028d745752478526c06789dc692f4257ae23197592fec417383622"
+        }
+      },
+      "byte_identical": true,
+      "inputs_and_binaries_unchanged": true,
+      "statistics": {
+        "anchor_occurrences": 18231222,
+        "blocks": 249685,
+        "parameters": {
+          "E_VALUE": 0.00001,
+          "GAP_PENALTY": -1,
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "MAX GAPS": 25,
+          "OVERLAP_WINDOW": 5
+        },
+        "statistics": {
+          "all_genes": 1529926,
+          "collinear_genes": 1234090,
+          "percentage": 80.66
+        }
+      }
+    },
+    "legacy": {
+      "task": 1,
+      "slurm_state": "COMPLETED",
+      "slurm_wall_time": "10:07:13",
+      "allocated_cpus": 1,
+      "requested_memory_gib": 64,
+      "report_sha256": "3ed7a34d5ffeac542837c0d41db829f0248d49653909b3985b47372db97ff2c8",
+      "reference_commit": "94745c45bbb5cbde2c8b37aeaaf53df319f066f1",
+      "cpp_sha256": "4ddbc45b681df95fb6db64c9fe0a51d7af384fa8e7b0a4a110ebd69754c16728",
+      "cpp": {
+        "arguments": [
+          "case",
+          "-a"
+        ],
+        "gnu_time_seconds": 36297.28,
+        "max_rss_kib": 15949880,
+        "returncode": 0,
+        "output_sha256": {
+          ".collinearity": "0dc279f13d578e8e490eba67650c88f63b578c1e565376914706132106f208df"
+        }
+      },
+      "rust_1": {
+        "arguments": [
+          "case",
+          "-a",
+          "-t",
+          "1",
+          "--legacy-evalue"
+        ],
+        "gnu_time_seconds": 53.23,
+        "max_rss_kib": 2284048,
+        "returncode": 0,
+        "output_sha256": {
+          ".collinearity": "0dc279f13d578e8e490eba67650c88f63b578c1e565376914706132106f208df"
+        }
+      },
+      "byte_identical": true,
+      "inputs_and_binaries_unchanged": true,
+      "statistics": {
+        "anchor_occurrences": 18290812,
+        "blocks": 259755,
+        "parameters": {
+          "E_VALUE": 0.00001,
+          "GAP_PENALTY": -1,
+          "MATCH_SCORE": 50,
+          "MATCH_SIZE": 5,
+          "MAX GAPS": 25,
+          "OVERLAP_WINDOW": 5
+        },
+        "statistics": {
+          "all_genes": 1529926,
+          "collinear_genes": 1235614,
+          "percentage": 80.76
+        }
+      }
+    }
+  }
+}

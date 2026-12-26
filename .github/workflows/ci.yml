@@ -29,6 +29,7 @@ jobs:
           bash -n validation/run_d3_pairs.slurm
           bash -n validation/run_release.slurm
           bash -n validation/submit_release.sh
+          bash -n validation/submit_release.sh
           python3 validation/plot_public.py
           git diff --exit-code -- validation/results/public-0.2.1.svg
           bash -n validation/run_d3_pinned.slurm
@@ -159,6 +160,12 @@ jobs:
             --rust "$PWD/target/release/mcscanx-rs" \
             --references "$RUNNER_TEMP/mcscanx-references" \
             --output "$RUNNER_TEMP/public" --threads 4 "${options[@]}"
+      - name: Verify compressed pipeline outputs, TSV anchors and tandem-only mode
+        run: |
+          python3 validation/check_regression.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --public-data "$RUNNER_TEMP/mcscanx-references/modern/source/data" \
+            --output "$RUNNER_TEMP/pipeline" --threads 4
       - name: Exercise one-pass pinned comparisons on the documented example
         run: |
           for mode in modern legacy; do
@@ -215,6 +222,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: public-validation
-          path: ${{ runner.temp }}/public/report.json
+          path: |
+            ${{ runner.temp }}/public/report.json
+            ${{ runner.temp }}/pipeline/report.json
           if-no-files-found: warn
           retention-days: 30
