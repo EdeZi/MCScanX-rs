@@ -2,7 +2,7 @@
 
 Fast, parallel synteny detection from gene positions and BLAST or DIAMOND hits. MCScanX-rs is an independent Rust implementation of the [MCScanX](https://github.com/wyp1125/MCScanX) collinearity engine. It writes the standard `.collinearity` file.
 
-**1.0.0-rc.1** · [Try the pre-release](#install-and-try-it) · [Stable 0.4.0](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
+[**1.0.0-rc.1 pre-release**](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.0-rc.1) · [Stable 0.4.0](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
 
 **11 wheat assemblies on one CPU.** Median detection time fell from **1 h 06 min 46 s to 1 min 04 s** (62.74×). All four pairs produced byte-identical files.
 
@@ -10,16 +10,13 @@ Fast, parallel synteny detection from gene positions and BLAST or DIAMOND hits. 
 
 ## Install and try it
 
-For the **stable version**, [download 0.4.0 for Linux, macOS or Windows](USAGE.md#prebuilt-binaries). For the **pre-release**, run the following with Git and Rust installed.
+[Download the pre-release for Linux, macOS or Windows](USAGE.md#prebuilt-binaries). Extract the archive and run the example from the extracted directory.
 
 ```bash
-git clone https://github.com/EdeZi/MCScanX-rs.git
-cd MCScanX-rs
-cargo install --locked --path .
-mcscanx-rs examples/tiny -a
+./bin/mcscanx-rs examples/tiny -a
 ```
 
-Compare `examples/tiny.collinearity` with [the expected block of 12 anchors](examples/tiny.expected).
+On Windows, run `.\bin\mcscanx-rs.exe examples/tiny -a`. Compare `examples/tiny.collinearity` with [the expected block of 12 anchors](examples/tiny.expected). You can also [build from source](USAGE.md#build-from-source).
 
 ## Run on your data
 
