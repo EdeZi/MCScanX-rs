@@ -23,6 +23,12 @@ We ran [MCScanX C++](https://github.com/wyp1125/MCScanX/tree/0956cb8f900c152e2be
 
 The four paired runs measure technical variability on one fixed input. Identifiers, hit distributions, the number of chromosome pairs and machine load can all affect performance. This comparison does not isolate a language effect.
 
+## Smaller datasets
+
+On the [four public MCScanX examples](validation/public_inputs.json), MCScanX-rs was **3.57–6.19× faster with one thread** and **5.00–8.08× faster with four** in pairwise mode with modern E-values. With one thread, the difference between medians was 0.18–2.02 seconds per run, compared with over an hour on wheat.
+
+[GitHub Actions](https://github.com/EdeZi/MCScanX-rs/actions/runs/52856136049) ran the same Rust sources as the large comparisons on a separate Linux runner with four logical CPUs. For each example and C++ revision, we warmed up each program, then ran all six orders of C++, Rust with one thread and Rust with four threads. We divided the C++ median by each Rust median. The [144 timings](validation/results/public-1.0.0-rc.1.tsv) and [build details and hashes](validation/results/public-1.0.0-rc.1.json) include both E-value modes.
+
 ## Choosing a thread count
 
 We timed the same Rust binary separately with one and four threads on another node. Each row summarizes four balanced pairs in a four-CPU allocation. All eight file comparisons were byte-identical.
@@ -36,7 +42,7 @@ These medians belong to a separate experiment. Use the one-CPU table above for t
 
 ## Compatibility
 
-The [four public examples](validation/public_inputs.json) cover two [versions of the C++ engine](validation/build_stable_references.py), pairwise and full output, and one and four Rust threads. In all **32 primary comparisons**, each expected file had the same SHA-256 digest. The full runs also check HTML and tandem outputs. A separate set of **32 format checks** covers compressed inputs, GFF3, BED and suppression of HTML. The tests verify tabular anchors against the classic output.
+The [four public examples](validation/public_inputs.json) cover two [versions of the C++ engine](validation/build_stable_references.py), pairwise and full output, and one and four Rust threads. In all **32 primary comparisons**, each expected file had the same SHA-256 digest. The full runs also check HTML and tandem outputs. A separate set of **32 format checks** covers compressed inputs, GFF3, BED and suppression of HTML. The tests verify tabular anchors against the classic output. Another [64 full-mode comparisons](validation/README.md#full-output-with-classic-options) check synthetic inputs under eight option profiles, including cases with no blocks.
 
 The checks establish agreement for these inputs and modes. The [original toolkit](https://github.com/wyp1125/MCScanX) also includes programs outside this project's scope. These tests do not measure biological accuracy.
 
