@@ -1,6 +1,6 @@
 # MCScanX-rs 0.4.0 · Public validation
 
-[Inputs and protocol](../../BENCHMARKS.md) · [Run 38fc694](https://github.com/EdeZi/MCScanX-rs/actions/runs/51993492255) · [144 timings](public-0.4.0.tsv) · [Build and output hashes](public-0.4.0.json)
+[Inputs and protocol](../../BENCHMARKS-0.4.0.md) · [Run 38fc694](https://github.com/EdeZi/MCScanX-rs/actions/runs/51993492255) · [144 timings](public-0.4.0.tsv) · [Build and output hashes](public-0.4.0.json)
 
 ## Compatibility
 
@@ -21,7 +21,7 @@ Test GFF3 and BED4 rows were generated from the original position tables. They r
 
 ![Ratio of C++ to Rust median times for each dataset and E-value mode](public-0.4.0.svg)
 
-Median wall time in seconds over six balanced rounds per configuration after a warm-up. Ratios divide the C++ median by the corresponding Rust median. The public examples share species. Timing repetitions do not add independent datasets.
+The panels show the two E-value modes. Each point divides the one-thread C++ median by the median for the indicated Rust thread count. The table reports median seconds over six balanced rounds after a warm-up. The public examples share species. Timing repetitions do not add independent datasets.
 
 | Example | Mode | C++ | Rust 1 | Rust 4 | C++ / Rust 1 | C++ / Rust 4 |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -34,11 +34,11 @@ Median wall time in seconds over six balanced rounds per configuration after a w
 | `example` | modern | 2.560 | 0.395 | 0.310 | 6.48× | 8.26× |
 | `example` | legacy | 2.435 | 0.390 | 0.310 | 6.24× | 7.85× |
 
-The Linux x86-64 GitHub Actions runner reported four logical CPUs (AMD EPYC 7763). GCC 15.2.0 used `-O3 -std=c++11` and rustc 1.101.0 used the Cargo release profile. GNU time measured each process including file I/O with 0.01 s resolution. Shared runner load and cache state were uncontrolled. The [earlier campaign](../../BENCHMARKS.md) ran on a different machine. These runs cannot establish a change in speed between Rust releases.
+The Linux x86-64 GitHub Actions runner reported four logical CPUs (AMD EPYC 7763). GCC 15.2.0 used `-O3 -std=c++11` and rustc 1.101.0 used the Cargo release profile. GNU time measured each process including file I/O with 0.01 s resolution. Shared runner load and cache state were uncontrolled. For longer workloads, see the [two large datasets](../../BENCHMARKS-0.4.0.md#large-datasets) measured separately on the cluster.
 
 ## Reproduction
 
-Follow the [reference build instructions](../../BENCHMARKS.md#reproduce-the-comparison) and run `validation/run_public.py` with `--benchmark` for the timings. Then run the compressed checks from the same checkout with a fresh output directory.
+Follow the [reference build instructions](../../BENCHMARKS-0.4.0.md#reproduce-the-comparison) and run `validation/run_public.py` with `--benchmark` for the timings. Then run the compressed checks from the same checkout with a fresh output directory.
 
 ```bash
 python3 validation/check_regression.py --rust target/release/mcscanx-rs \
@@ -46,5 +46,3 @@ python3 validation/check_regression.py --rust target/release/mcscanx-rs \
   --output validation-runs/pipeline --threads 4
 python3 validation/plot_public.py --version 0.4.0
 ```
-
-The [11-genome timings](cluster-13465876.md) are separate, single-run measurements of 0.2.1 on project data. They are excluded from this table.

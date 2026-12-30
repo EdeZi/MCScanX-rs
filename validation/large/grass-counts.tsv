@@ -1,0 +1,12 @@
+prefix	genome	format	n_gff	n_prot_raw	n_cds_raw	n_matched_1to1	n_short_lt_min	n_internal_stop	n_isoforms_dropped	n_final_kept
+Sb	Sorghum_bicolor_v5.1	phytozome	44210	32160	32160	32160	0	0	0	32160
+R570	R570_v2.1	phytozome	299731	194593	194593	194593	2	0	0	194591
+POJ	POJ2878_2026	tab_bed	424880	424880	424880	424880	0	0	27237	397643
+LAP	LA_Purple_T2T_2026	gwh	479431	479431	479431	479431	449	0	174488	304494
+Npx	Np_X_v2021	geta_gff	133270	133270	133270	133270	2	23	10824	122421
+Mfl	Miscanthus_floridulus_RS2024	refseq_gff	77535	95420	95420	91216	0	0	24808	66408
+Msi	Miscanthus_sinensis_v7.1_2020	tab_mcscanx	67789	67789	67789	67789	29	0	0	67760
+Mlu	Miscanthus_lutarioriparius_2021	evm_cds_only	68328	68328	68328	68328	0	0	0	68328
+Ruf	Erianthus_rufipilus_2023	geta_gff	36424	36424	36424	36424	0	94	3638	32692
+Rok	Erianthus_rockii_2025	geta_gff	69423	69423	69423	69423	0	0	6142	63281
+Tar	Tripidium_arundinaceum_2026	gwh	199248	199248	199248	199248	230	6	18864	180148

@@ -73,8 +73,49 @@ def chart():
     return "\n".join(out + ["</g></svg>", ""])
 
 
+def paper_chart():
+    """Two modes, identical horizontal scales. Raw values are in the adjacent table."""
+    if __package__:
+        from .plot_large import Figure
+    else:
+        from plot_large import Figure
+
+    rows = {(name, mode): (one, four) for name, mode, one, four in load()}
+    labels = [("at", "Arabidopsis"), ("at_vv", "Arabidopsis + grape"),
+              ("os_sb", "Rice + sorghum"), ("example", "Rice + sorghum + maize")]
+    fig = Figure(1000, 366, "Speedup relative to MCScanX (C++)",
+                 "Ratios of median times over six runs. Dots show one Rust thread "
+                 "and open squares show four. Both panels use the same scale.")
+    for x, solid, text in [(442, True, "1 thread"), (622, False, "4 threads")]:
+        fig.marker(x, 24, solid, 8)
+        fig.text(x + 19, 31, text, 22)
+    for i, (name, label) in enumerate(labels):
+        fig.text(275, 123 + 48*i, label, 21, "end")
+    for mode, left in [("modern", 304), ("legacy", 662)]:
+        def x(ratio):
+            return left + (ratio-1)*38
+
+        fig.text(x(5), 77, mode.capitalize(), 22, "middle", bold=True)
+        for i, (name, _) in enumerate(labels):
+            y = 116 + 48*i
+            a, b = rows[name, mode]
+            if not (1 <= min(a, b) <= max(a, b) <= 9):
+                raise ValueError("Check speedup axis")
+            fig.line(x(a), y, x(b), y, 1.15)
+            fig.marker(x(a), y, True, 8)
+            fig.marker(x(b), y, False, 8)
+        fig.line(left, 286, x(9), 286)
+        for tick in (1, 3, 5, 7, 9):
+            fig.line(x(tick), 286, x(tick), 293)
+            fig.text(x(tick), 316, f"{tick}×", 20, "middle")
+    fig.text(635, 353, "Speedup over MCScanX (C++)", 22, "middle")
+    return fig.render()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", choices=("0.2.1", "0.4.0"), default="0.2.1")
-    STEM = ROOT / f"public-{parser.parse_args().version}.tsv"
-    STEM.with_suffix(".svg").write_text(chart(), encoding="utf-8")
+    version = parser.parse_args().version
+    STEM = ROOT / f"public-{version}.tsv"
+    svg = paper_chart() if version == "0.4.0" else chart()
+    STEM.with_suffix(".svg").write_bytes(svg.encode("utf-8"))

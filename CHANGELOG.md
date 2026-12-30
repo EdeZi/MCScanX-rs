@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-rc.1 (pre-release)
+
+- Use Rust's standard hash table to retrieve gene indices from hit identifiers. Only the name lookup changes. Coordinates, hit scores, chaining, E-values and file formats retain the 0.4.0 rules.
+- Test fixed-width gene names against the complete expected output, including reversed reciprocal hit rows and different thread counts.
+
 ## 0.4.0 — 2026-12-26
 
 - Ship native archives for Linux x86-64 and ARM64, macOS Intel and Apple Silicon, and Windows x86-64. Both executables are checked after extraction.

@@ -1,0 +1,157 @@
+{
+  "wa": {
+    "counts": {
+      "loci": 104886,
+      "not_main": 2966,
+      "other_isoform": 25494,
+      "proteins": 133346
+    },
+    "name": "Triticum_aestivum.IWGSC.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "026394c08d190666056d56049d8732e9baeec9745c6bff85d32f8268fc26ae4c",
+      ".gff": "03d9318756b32f7b3c698a2b123ec1007659ac3b6ce38e22ad84f304ff3da5cc",
+      ".ids": "cbbd016dd99ac6c4c9515055de09457167b01afb6e82e6336ab691e6ce056450"
+    }
+  },
+  "wb": {
+    "counts": {
+      "loci": 142252,
+      "not_main": 1524,
+      "other_isoform": 24053,
+      "proteins": 167830,
+      "short_or_invalid": 1
+    },
+    "name": "Triticum_aestivum_arinalrfor.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "a22c22cb269eb5cae58571bbe3cc72e38edda5f5c435f2ddbff9af497353eb14",
+      ".gff": "5bac9c59a2b4cec90869bb487ac912be670855f0c5b2dc5cbfdf311463bef0c9",
+      ".ids": "3c55f8f354e0c5b0fb82cd492bf50fb892a2f1add805c74378da23d3f51b6565"
+    }
+  },
+  "wc": {
+    "counts": {
+      "loci": 139285,
+      "not_main": 1097,
+      "other_isoform": 20233,
+      "proteins": 160615
+    },
+    "name": "Triticum_aestivum_jagger.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "1f5a24de9e8fc999816c414c6688f08e5c7b627763ea7cdc151426445e0abe1b",
+      ".gff": "2ecb4a193c50745c1f150c5ce54f4665af664d5206dc2fc634b0204f11ea5ac1",
+      ".ids": "b3184c89837c839fa34157391a041edec352b737720a812018e91925fff4f295"
+    }
+  },
+  "wd": {
+    "counts": {
+      "loci": 140369,
+      "not_main": 613,
+      "other_isoform": 28002,
+      "proteins": 168985,
+      "short_or_invalid": 1
+    },
+    "name": "Triticum_aestivum_julius.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "610fa2e76ba1801bcc7e36ad3fbad2155cf0e2bc96f537d895fad1b372578f2e",
+      ".gff": "9c374cbc31eb159d16cf48de24406c2ed5700cd455bc3f3beedd6d5fc32b0ab4",
+      ".ids": "a97d47514ffb8e2f66cae82e6aaada69bfc332a2a69ed523b5b4db70eb2644d7"
+    }
+  },
+  "we": {
+    "counts": {
+      "loci": 138785,
+      "not_main": 1596,
+      "other_isoform": 19211,
+      "proteins": 159592
+    },
+    "name": "Triticum_aestivum_lancer.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "e683d45ec2f4176717dbc3d13dc5c93fae39bc026cef32eb41d2949ae47d9b3a",
+      ".gff": "b2eec910e14320ae73489b10a78df6e5ce6647e37fd621e1995ebb5e80e3256c",
+      ".ids": "4927e3131c17d7f54077d7f2f8d8283eb833f3be63ab65e1562829b109da5db8"
+    }
+  },
+  "wf": {
+    "counts": {
+      "loci": 139463,
+      "not_main": 715,
+      "other_isoform": 23472,
+      "proteins": 163650
+    },
+    "name": "Triticum_aestivum_landmark.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "bae4286637bc035ef4dc69619359ff60088b78b42edb4d0fde12b5c992d4d487",
+      ".gff": "9d76b09ee6b9634dac182a40a26e130c35a9193b73545f29c372f63ac71ccbb6",
+      ".ids": "abce7acedec5989099ca624d251ecd218f6e1adfa6780ffc0d374f6e19388f67"
+    }
+  },
+  "wg": {
+    "counts": {
+      "loci": 139120,
+      "not_main": 1449,
+      "other_isoform": 19409,
+      "proteins": 159978
+    },
+    "name": "Triticum_aestivum_mace.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "4674d6cd67de7c71c89c88ed6e32e403015565ae3e3820079b57c2fb94c359bb",
+      ".gff": "5d4e8dfae3cafbbb188b544d873959d36fc035bb94446dd94376643a70659a11",
+      ".ids": "26049177544bcf3187e5a97df030ab161375289809f9bad203c44ee461c12d46"
+    }
+  },
+  "wh": {
+    "counts": {
+      "loci": 140629,
+      "other_isoform": 21772,
+      "proteins": 162401
+    },
+    "name": "Triticum_aestivum_mattis.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "464263f5eb74745ea45707622fdb1ae886620cdae57beeb20f4b3f10b4f09d29",
+      ".gff": "df040f28b06d71d6befcad80457e4c80b4e0f222d083bb9113ee9bf44b2f7b4e",
+      ".ids": "9ee593f4ebaeea3df50c15ccc882c96c48d394995ce7c8411f677875c6353e38"
+    }
+  },
+  "wi": {
+    "counts": {
+      "loci": 141552,
+      "not_main": 3513,
+      "other_isoform": 23665,
+      "proteins": 168730
+    },
+    "name": "Triticum_aestivum_norin61.PGSBv2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "b7a617a66b63c262b3e1cf998dc96415cad26114f729539fb8cbcadcbcec8f2c",
+      ".gff": "30b4743b2edc8ab883de51000b01181ad444d2eb88416e39a3c24dc42ea35ab8",
+      ".ids": "951f2c6673e40586ef290e4181fa4dd0c719840bc2efb960b3c62e402deca956"
+    }
+  },
+  "wj": {
+    "counts": {
+      "loci": 139317,
+      "not_main": 921,
+      "other_isoform": 21236,
+      "proteins": 161474
+    },
+    "name": "Triticum_aestivum_stanley.PGSBv2.2.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "1e802959ed3f4c400a320521dec455902b4d5c46bf7511c2ba2a45469cc3a1c5",
+      ".gff": "47b1b7da480bddac1ce75f21fe9a3de995b937a5de8975739dfdf27d6c9fbe82",
+      ".ids": "55bcf02c16a55b4c68003c1476b76bf10cdb07272dcf92b087eafc02f2df7c42"
+    }
+  },
+  "wk": {
+    "counts": {
+      "loci": 102873,
+      "other_isoform": 23744,
+      "proteins": 128489,
+      "short_or_invalid": 1872
+    },
+    "name": "Triticum_aestivum_renan.Triticum_aestivum_Renan_v2.1.pep.all.fa.gz",
+    "sha256": {
+      ".fa": "2d6430ecf7dc390cce80bc71321790fab2b95d78aa94236e356714140f3d768f",
+      ".gff": "aa1c93a25911b9e9f315fa86eab446f70c7059bdd55a61161ade7efac186e884",
+      ".ids": "b88be591f2ab92c5c796ebe887156d079b9a10153e6b7bc88017ca60ed2e0be9"
+    }
+  }
+}

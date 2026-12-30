@@ -1,0 +1,278 @@
+{
+  "version": "0.4.0",
+  "release_commit": "1c14856ac98757e198f698eddab5533ee201fd3a",
+  "dates_utc": [
+    "2026-12-27",
+    "2026-12-28"
+  ],
+  "platform": "Linux x86_64",
+  "cpu": "AMD EPYC 9654 96-Core Processor",
+  "cpus_per_process": 1,
+  "shared_node": true,
+  "programs": {
+    "cpp": {
+      "revision": "0956cb8f900c152e2be8ba3196829e50ab454b94",
+      "build": "g++ (GCC) 14.3.0 -O3 -std=c++11",
+      "sha256": "71d00f6b8dfa73455006637bbce597182264ac6e7a30778f17d3ddf8a6f843d3",
+      "arguments": [
+        "-a",
+        "case"
+      ]
+    },
+    "rust": {
+      "revision": "6126713c7f9eb009dd1bdd812f67d59a2545c8a4",
+      "build": "rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball) / cargo build --release --locked --offline",
+      "sha256": "a5e2d17e9749fb16300791eacef8dc8e91c11540527c027cc5979f1d96f6cae6",
+      "arguments": [
+        "case",
+        "-a",
+        "-t",
+        "1"
+      ]
+    }
+  },
+  "clock": "GNU time %e (seconds), %M (peak RSS, KiB)",
+  "comparison": "Entire .collinearity files compared byte for byte within each pair",
+  "datasets": {
+    "D3": {
+      "genes": 1529926,
+      "blocks": 249685,
+      "anchor_occurrences": 18231222,
+      "distribution": "Project data, inputs not distributed",
+      "schedule": "four concurrent pairs",
+      "input_sha256": {
+        ".blast": "476c63a6036d632c9ce592d7d3bd9efea114fd5a220659a6c3c3745bed8f5f7c",
+        ".gff": "25858aa54e122bbb672b7359e917f74221fa877970b0079d2ff176f604ff93d2"
+      },
+      "output_sha256": "f5808c8974028d745752478526c06789dc692f4257ae23197592fec417383622",
+      "output_bytes": 1248668682,
+      "source_report_sha256": "02948383b03dbb5907545d9097949e582fcf0c1f08e8381f93cae746beab380a",
+      "source_timings_sha256": "913010af12e9a9f19b576df6e0160d06e265683698909be706da6c29c5d5933f",
+      "rounds": [
+        {
+          "round": 1,
+          "start_utc": "2026-12-27T12:15:22.983403+00:00",
+          "end_utc": "2026-12-28T00:00:59.305739+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        },
+        {
+          "round": 2,
+          "start_utc": "2026-12-27T12:15:22.989337+00:00",
+          "end_utc": "2026-12-28T02:06:27.008019+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        },
+        {
+          "round": 3,
+          "start_utc": "2026-12-27T12:15:22.988945+00:00",
+          "end_utc": "2026-12-28T02:11:55.069815+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        },
+        {
+          "round": 4,
+          "start_utc": "2026-12-27T12:15:22.985085+00:00",
+          "end_utc": "2026-12-28T02:40:05.635941+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        }
+      ]
+    },
+    "wheat": {
+      "genes": 1468531,
+      "blocks": 209713,
+      "anchor_occurrences": 14197895,
+      "distribution": "Public Ensembl Plants 60",
+      "schedule": "four consecutive pairs",
+      "input_sha256": {
+        ".blast": "2f7439d3838fbbced2a996610dab03bc23f1627e0b2ffef83456f3e67de87f74",
+        ".gff": "c8205d60f3f7404d92f66f0fa5fb3a589f9f361fccbbaa9de0dbc6b6c1e320ab"
+      },
+      "output_sha256": "98297c44e031fb209b1c6c3dfbd6645968f3662591d48322462b69899e8ff51a",
+      "output_bytes": 549537805,
+      "source_report_sha256": "cd83c975d0e0ac94b8cfd2a035a978e565b000708f53b35146727bd28c112f0c",
+      "source_timings_sha256": "96e2fa56d2019dcacbb43e7fe910a4c2bbea05732538bdad2b36ca3953a7ff46",
+      "rounds": [
+        {
+          "round": 1,
+          "start_utc": "2026-12-27T12:50:19.922459+00:00",
+          "end_utc": "2026-12-27T15:10:44.428310+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        },
+        {
+          "round": 2,
+          "start_utc": "2026-12-27T15:10:44.562956+00:00",
+          "end_utc": "2026-12-27T17:58:01.903855+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        },
+        {
+          "round": 3,
+          "start_utc": "2026-12-27T17:58:02.018671+00:00",
+          "end_utc": "2026-12-27T20:39:47.468246+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        },
+        {
+          "round": 4,
+          "start_utc": "2026-12-27T20:39:47.583443+00:00",
+          "end_utc": "2026-12-28T00:19:11.546755+00:00",
+          "byte_identical": true,
+          "inputs_and_binaries_unchanged": true
+        }
+      ],
+      "blast_rows": 66036911,
+      "diamond_version": "diamond version 2.1.13",
+      "blast_rows_by_target_and_query": {
+        "wa": {
+          "wb": 554901,
+          "wc": 546801,
+          "wd": 550302,
+          "we": 543935,
+          "wf": 547938,
+          "wg": 544996,
+          "wh": 549496,
+          "wi": 552244,
+          "wj": 546919,
+          "wk": 447374
+        },
+        "wb": {
+          "wa": 476045,
+          "wc": 648556,
+          "wd": 653754,
+          "we": 645727,
+          "wf": 648825,
+          "wg": 647415,
+          "wh": 654851,
+          "wi": 658396,
+          "wj": 648348,
+          "wk": 448861
+        },
+        "wc": {
+          "wa": 474992,
+          "wb": 660967,
+          "wd": 652411,
+          "we": 644610,
+          "wf": 647416,
+          "wg": 646286,
+          "wh": 653339,
+          "wi": 657033,
+          "wj": 647382,
+          "wk": 447791
+        },
+        "wd": {
+          "wa": 475431,
+          "wb": 661161,
+          "wc": 647386,
+          "we": 644342,
+          "wf": 647472,
+          "wg": 645989,
+          "wh": 653368,
+          "wi": 656881,
+          "wj": 647101,
+          "wk": 448230
+        },
+        "we": {
+          "wa": 475246,
+          "wb": 661141,
+          "wc": 647635,
+          "wd": 652462,
+          "wf": 647729,
+          "wg": 646787,
+          "wh": 653464,
+          "wi": 657246,
+          "wj": 647603,
+          "wk": 447932
+        },
+        "wf": {
+          "wa": 475678,
+          "wb": 661849,
+          "wc": 648024,
+          "wd": 653014,
+          "we": 645292,
+          "wg": 646947,
+          "wh": 653999,
+          "wi": 657945,
+          "wj": 648184,
+          "wk": 448338
+        },
+        "wg": {
+          "wa": 475328,
+          "wb": 661384,
+          "wc": 647863,
+          "wd": 652579,
+          "we": 645282,
+          "wf": 647949,
+          "wh": 653761,
+          "wi": 657492,
+          "wj": 647818,
+          "wk": 448077
+        },
+        "wh": {
+          "wa": 475728,
+          "wb": 662270,
+          "wc": 648344,
+          "wd": 653422,
+          "we": 645466,
+          "wf": 648414,
+          "wg": 647215,
+          "wi": 657944,
+          "wj": 648160,
+          "wk": 448579
+        },
+        "wi": {
+          "wa": 476480,
+          "wb": 662568,
+          "wc": 648728,
+          "wd": 653645,
+          "we": 645905,
+          "wf": 649014,
+          "wg": 647568,
+          "wh": 654665,
+          "wj": 648442,
+          "wk": 449126
+        },
+        "wj": {
+          "wa": 475178,
+          "wb": 661230,
+          "wc": 647801,
+          "wd": 652536,
+          "we": 645049,
+          "wf": 648031,
+          "wg": 646719,
+          "wh": 653535,
+          "wi": 657186,
+          "wk": 447956
+        },
+        "wk": {
+          "wa": 469889,
+          "wb": 558768,
+          "wc": 550415,
+          "wd": 554194,
+          "we": 547662,
+          "wf": 551373,
+          "wg": 548678,
+          "wh": 553283,
+          "wi": 556018,
+          "wj": 550407
+        }
+      },
+      "hits_sha256_by_target": {
+        "wa": "9381b0946fe6ae34087b0ffc9cdfa75a3058dd92d925e8e6d1bcd0fd40a527c9",
+        "wb": "3af9f8b3c7db13c2cd3e212aa3374a08e5ae8e3e51d23098cdae5591ab2b1090",
+        "wc": "688c5782a56e47d4d287fa998b38d59f0f57a9adfadb07017172cc02c2130094",
+        "wd": "3a7bb5adcaf6a45b7353a747fae784a881b1e5243cc0964c7121ededc1036c37",
+        "we": "124874ed50a01f9a7a81c55a0f0221d313e6d46d45504e3d2a3070c050a11e2b",
+        "wf": "ad8e2590cbced2398138c027eae010afd281becc1a433b2a3d2483bedde39236",
+        "wg": "c7a4cf4b0b2cee5cec16857693c48fca1720d2c990bca06ab20a5cfbcc40a995",
+        "wh": "7bffbc6d188637eefb0781eccabf9a5eaba5f2abf44b43d84d23a5da413e7701",
+        "wi": "2896c676c8f79f4795b615fef5054eb7b6dfa95362d0281baef41bc726473c47",
+        "wj": "027b129ee86a27ad7093100aba9a5869e3599c127c1aa1b1d1def5149c743d2f",
+        "wk": "6a6f6693d00023a6eec88d0df9e4aab362aea215220ce4f6740d1ab74804f57f"
+      }
+    }
+  },
+  "timings_sha256": "36e72f1d5a0920f3a73ddab1efdeff88f87ad19f70ba54607c7260c506123d18"
+}

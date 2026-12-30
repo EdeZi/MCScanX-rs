@@ -6,6 +6,8 @@
 
 ### Prebuilt binaries
 
+These links install **0.4.0**, the stable release. For **1.0.0-rc.1**, [build the current checkout](#build-from-source). Each archive contains both executables and a small example.
+
 Choose the archive matching the **machine that will run the analysis**. Linux servers commonly report `x86_64` or `aarch64` with `uname -m`. On macOS, `arm64` means Apple Silicon. Download [SHA256SUMS.txt](https://github.com/EdeZi/MCScanX-rs/releases/download/v0.4.0/SHA256SUMS.txt) to check your archive.
 
 | Platform | Download |
@@ -33,7 +35,7 @@ On macOS, compare `shasum -a 256 ARCHIVE` with the checksum file. For Windows, u
 
 ### Build from source
 
-Install the tagged version directly with Cargo.
+For the **1.0.0-rc.1 pre-release**, run `cargo install --locked --path .` from the repository root. Check the version with `mcscanx-rs --version`. To install the stable release from its Git tag, use Cargo.
 
 ```bash
 cargo install --git https://github.com/EdeZi/MCScanX-rs.git --tag v0.4.0 --locked
@@ -56,7 +58,7 @@ If an installed command is missing from your shell, check that Cargo's binary di
 
 In classic mode, use the same prefix for both tab-separated files. Do not include an extension on the command line. The [example positions](examples/tiny.gff) and [example hits](examples/tiny.blast) can be inspected directly.
 
-**`genomes.gff`** is a simplified MCScanX position table. Supply chromosome, unique gene ID, start and end. The program orders genes using column 3, then the ID to resolve ties. [Convert nine-column GFF3 annotations first](#gff3-conversion). The first two bytes of each chromosome name define the species for `-b`, so use distinct two-letter prefixes.
+**`genomes.gff`** is a simplified MCScanX position table. Supply chromosome, unique gene ID, start and end. The program orders genes using column 3, then the ID to resolve ties. For nine-column GFF3, [pass the annotation directly](#explicit-inputs-and-output-prefix) or [convert it](#gff3-conversion). The first two bytes of each chromosome name define the species for `-b`, so use distinct two-letter prefixes.
 
 ```text
 aa1	aa01	1000	1700
@@ -174,7 +176,7 @@ anchors <- read.delim("results/demo.tsv", quote = "", comment.char = "", na.stri
 
 ## Choosing a thread count
 
-Start with `-t 1` when running many independent jobs. For one large comparison, try `-t 4` and compare against a single worker on the same machine. On Slurm, set `-t "$SLURM_CPUS_PER_TASK"` if you want to use your full CPU allocation. Extra workers help most when several chromosome pairs have enough work to keep them busy. Reading the hits and writing the result also take time. In the [fixed-volume simulations](validation/results/scaling-0.3.0.md), four workers gave little additional benefit on the most fragmented case.
+Start with `-t 1` when running many independent jobs. In a [separate comparison](BENCHMARKS.md#choosing-a-thread-count), four workers reduced median elapsed time by 14.4% on the sugarcane panel and 21.0% on wheat. For one large analysis, try `-t 4` on your inputs. On Slurm, set `-t "$SLURM_CPUS_PER_TASK"` if you want to use your full CPU allocation. Extra workers help most when several chromosome pairs have enough work to keep them busy. Reading the hits and writing the result also take time. In the [fixed-volume simulations](validation/results/scaling-0.3.0.md), four workers gave little additional benefit on the most fragmented case.
 
 ## Options
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="245" viewBox="0 0 400 245" role="img" aria-labelledby="title desc">
+<title id="title">Peak memory (GiB)</title>
+<desc id="desc">Median of four runs per program on one thread. Sugarcane &amp; relatives, C++ 15.21 GiB, Rust 2.17 GiB. Wheat, C++ 11.86 GiB, Rust 2.43 GiB.</desc>
+<rect width="400" height="245" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="black">
+<circle cx="89.00" cy="22" r="5" fill="black"/>
+<text x="100.00" y="27" text-anchor="start" font-size="15" font-weight="400">MCScanX-rs</text>
+<rect x="201.88" y="17.88" width="8.25" height="8.25" fill="white" stroke="black" stroke-width="1.25"/>
+<text x="217.00" y="27" text-anchor="start" font-size="15" font-weight="400">MCScanX (C++)</text>
+<text x="24.00" y="67" text-anchor="start" font-size="15" font-weight="400">Sugarcane &amp; relatives</text>
+<path d="M71.83 85 L358.60 85" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="71.83" cy="85" r="5" fill="black"/>
+<rect x="354.47" y="80.88" width="8.25" height="8.25" fill="white" stroke="black" stroke-width="1.25"/>
+<text x="24.00" y="138" text-anchor="start" font-size="15" font-weight="400">Wheat</text>
+<path d="M77.42 156 L284.90 156" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="77.42" cy="156" r="5" fill="black"/>
+<rect x="280.78" y="151.88" width="8.25" height="8.25" fill="white" stroke="black" stroke-width="1.25"/>
+<path d="M24.00 183 L376.00 183" stroke="black" stroke-width="1.2" fill="none"/>
+<path d="M24.00 183 L24.00 188" stroke="black" stroke-width="1.2" fill="none"/>
+<text x="24.00" y="204" text-anchor="middle" font-size="13" font-weight="400">0</text>
+<path d="M112.00 183 L112.00 188" stroke="black" stroke-width="1.2" fill="none"/>
+<text x="112.00" y="204" text-anchor="middle" font-size="13" font-weight="400">4</text>
+<path d="M200.00 183 L200.00 188" stroke="black" stroke-width="1.2" fill="none"/>
+<text x="200.00" y="204" text-anchor="middle" font-size="13" font-weight="400">8</text>
+<path d="M288.00 183 L288.00 188" stroke="black" stroke-width="1.2" fill="none"/>
+<text x="288.00" y="204" text-anchor="middle" font-size="13" font-weight="400">12</text>
+<path d="M376.00 183 L376.00 188" stroke="black" stroke-width="1.2" fill="none"/>
+<text x="376.00" y="204" text-anchor="middle" font-size="13" font-weight="400">16</text>
+<text x="200.00" y="234" text-anchor="middle" font-size="15" font-weight="400">Peak memory (GiB)</text>
+</g>
+</svg>

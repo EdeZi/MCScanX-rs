@@ -250,3 +250,36 @@ fn reject_invalid_intervals_ambiguous_ids_missing_overlap_and_output_collisions(
     ]);
     assert_eq!(c.read("out.tsv"), HITS.as_bytes());
 }
+
+/// Fixed-width identifiers like those assigned in the public wheat panel must
+/// survive reciprocal hits, changed row order, and independent lookup tables.
+#[test]
+fn short_numeric_identifiers_preserve_the_complete_classic_output() {
+    fn rename(input: &str) -> String {
+        let mut text = input.to_owned();
+        for (old, new) in [("aa", "wa"), ("bb", "wb")] {
+            for i in 1..=12 {
+                text = text.replace(&format!("{old}{i:02}"), &format!("{new}{i:06}"));
+            }
+        }
+        text
+    }
+
+    let case = Case::new();
+    let expected = rename(std::str::from_utf8(EXPECTED).unwrap());
+    case.put("panel.gff", rename(GFF));
+    let hits = rename(HITS);
+    let mut reversed = String::new();
+    for row in hits.lines().rev() {
+        let mut fields: Vec<_> = row.split('\t').collect();
+        fields.swap(0, 1);
+        reversed.push_str(&fields.join("\t"));
+        reversed.push('\n');
+    }
+    for (threads, data) in [("1", hits.clone()), ("4", reversed + &hits)] {
+        case.put("panel.blast", data);
+        case.ok(&["panel", "-a", "-t", threads]);
+        assert_eq!(case.read("panel.collinearity"), expected.as_bytes());
+        fs::remove_file(case.0.join("panel.collinearity")).unwrap();
+    }
+}

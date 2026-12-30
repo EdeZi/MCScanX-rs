@@ -1,58 +1,49 @@
 # MCScanX-rs
 
-[![Rust CI](https://github.com/EdeZi/MCScanX-rs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EdeZi/MCScanX-rs/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-BSD%202--Clause-blue.svg)](LICENSE)
+Fast, parallel synteny detection from gene positions and BLAST or DIAMOND hits. MCScanX-rs is an independent Rust implementation of the [MCScanX](https://github.com/wyp1125/MCScanX) collinearity engine. It writes the standard `.collinearity` file.
 
-Find syntenic blocks from gene positions and BLAST hits. **MCScanX-rs** is an independent, multithreaded Rust implementation of the [MCScanX](https://github.com/wyp1125/MCScanX) collinearity engine. It writes `.collinearity` files for existing pipelines.
+**1.0.0-rc.1** · [Try the pre-release](#install-and-try-it) · [Stable 0.4.0](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
 
-[Usage](USAGE.md) · [Pipeline inputs](USAGE.md#explicit-inputs-and-output-prefix) · [Benchmarks](BENCHMARKS.md) · [Changelog](CHANGELOG.md)
+**11 wheat assemblies on one CPU.** Median detection time fell from **1 h 06 min 46 s to 1 min 04 s** (62.74×). All four pairs produced byte-identical files.
+
+**Sugarcane and relatives (11 assemblies)** · [Comparison in progress](BENCHMARKS.md#large-datasets)
 
 ## Install and try it
 
-[Download a prebuilt archive](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0) for Linux, macOS or Windows. Extract it and run this command from the extracted directory.
+For the **stable version**, [download 0.4.0 for Linux, macOS or Windows](USAGE.md#prebuilt-binaries). For the **pre-release**, run the following with Git and Rust installed.
 
 ```bash
-./bin/mcscanx-rs examples/tiny -a
-```
-
-In Windows PowerShell, use `.\bin\mcscanx-rs.exe examples/tiny -a`. To install from source with Rust and Cargo, run the following instead.
-
-```bash
-git clone --branch v0.4.0 https://github.com/EdeZi/MCScanX-rs.git
+git clone https://github.com/EdeZi/MCScanX-rs.git
 cd MCScanX-rs
-cargo install --path . --locked
+cargo install --locked --path .
 mcscanx-rs examples/tiny -a
 ```
 
-Open `examples/tiny.collinearity`. You should see [one forward block with 12 anchors](examples/tiny.expected) linking `aa1` and `bb1`.
+Compare `examples/tiny.collinearity` with [the expected block of 12 anchors](examples/tiny.expected).
 
 ## Run on your data
 
-For `genomes.gff` (MCScanX gene positions) and `genomes.blast` (tabular BLAST hits), pass the shared prefix.
+With `mcscanx-rs` on your PATH, give the shared prefix of `genomes.gff` and `genomes.blast`. The [classic .gff file](USAGE.md#input-files) is a four-column gene table.
 
 ```bash
-mcscanx-rs genomes -a -t 4
+mcscanx-rs genomes -a -t 1
 ```
 
-This writes `genomes.collinearity`. Omit `-a` for alignment HTML and tandem pairs. Use `--legacy-evalue` for the calculation before [MCScanX PR #77](https://github.com/wyp1125/MCScanX/pull/77).
+This writes `genomes.collinearity`. Omit `-a` for alignment HTML and tandem pairs. Try [four threads](USAGE.md#choosing-a-thread-count) to process chromosome pairs in parallel.
 
-**Starting from GFF3 or BED?** Use explicit paths, including compressed inputs. The example below expects BLAST identifiers matching the GFF3 gene IDs.
+For **GFF3 and compressed hits**, use matching gene identifiers.
 
 ```bash
 mcscanx-rs --gff3 genes.gff3.gz --blast hits.tsv.gz --out results/demo \
   --threads 4 --no-html --tsv
 ```
 
-This keeps tandem pairs and writes a table with one row per anchor alongside `demo.collinearity`. See [BED, transcript IDs and file formats](USAGE.md#explicit-inputs-and-output-prefix).
+The TSV contains one row per anchor occurrence. See [BED, transcript identifiers and output options](USAGE.md#explicit-inputs-and-output-prefix).
 
-## How closely does it match?
+## Compatibility and citation
 
-**32 of 32 primary comparisons were byte-identical** across four public examples, two pinned C++ versions, pairwise and full output, and 1 or 4 Rust threads. In the [0.4.0 benchmark](validation/results/public-0.4.0.md), modern pairwise runs were **3.44–6.52× faster** at one thread and **4.58–8.26× faster** at four. Results depend on the input and machine.
+The candidate matched the complete expected file sets in [32 of 32 primary comparisons](BENCHMARKS.md#compatibility) across four public examples, two C++ revisions, two output modes and two thread counts. The [original toolkit](https://github.com/wyp1125/MCScanX) supplies `MCScanX_h`, `duplicate_gene_classifier` and downstream analysis utilities.
 
-On a separate [11-genome dataset](validation/results/cluster-13468396.md), 0.4.0 matched the archived C++ file hashes for both E-value modes at 1 and 8 threads. An older cluster executable with unknown build settings produced different blocks. Use the [original toolkit](https://github.com/wyp1125/MCScanX) for `MCScanX_h`, `duplicate_gene_classifier` and downstream utilities.
+Cite [Wang et al. (2012)](https://doi.org/10.1093/nar/gkr1293) for the method and [Grard, MCScanX-rs](CITATION.cff) for this implementation. Record the version and [E-value mode](USAGE.md#options).
 
-## Cite both projects
-
-Cite [Wang et al. (2012), *MCScanX*](https://doi.org/10.1093/nar/gkr1293) for the method and [Grard, *MCScanX-rs*](CITATION.cff) for this implementation. Record the version or commit and E-value mode.
-
-[BSD 2-Clause](LICENSE) · [Original source and AI assistance](USAGE.md#provenance)
+[Changelog](CHANGELOG.md) · [BSD 2-Clause](LICENSE) · [Source and AI assistance](USAGE.md#provenance) · [Computing support](BENCHMARKS.md#computing-support) · [CI](https://github.com/EdeZi/MCScanX-rs/actions/workflows/ci.yml)

@@ -2,20 +2,24 @@
 
 Compare MCScanX-rs with two pinned versions of the original C++ engine, and check Rust output across thread counts and repeated runs. This protocol tests selected behavior; it cannot establish compatibility with every input or with the whole MCScanX toolkit.
 
+## Large datasets
+
+The [1.0.0 candidate results](../BENCHMARKS.md) and [0.4.0 archive](../BENCHMARKS-0.4.0.md) refer to different executables. The [wheat protocol](large/README.md) rebuilds the public panel from 11 assemblies and compares four paired runs. Run `python3 validation/check_rc1.py` for RC1. For 0.4.0, use `python3 validation/plot_large.py --check` to verify the archived measurements and figures offline.
+
 ## Public checks
 
 Start with the [public comparison and reproducible benchmark](../BENCHMARKS.md). The four input pairs are already present in the pinned modern source checkout. Their SHA-256 values are in [public_inputs.json](public_inputs.json). `run_public.py` requires the same output file names and bytes for every comparison. The semantic comparator below provides more detail when investigating differences.
 
-The [0.4.0 regression tests](results/public-0.4.0.md) also compare archived file hashes and check every TSV anchor against both positions and classic output. See the [full 11-genome comparison](results/cluster-13465876.md), [controlled scaling workloads](results/scaling-0.3.0.md), [GFF3 check](results/gff3-0.3.0.md) and [CIRAD replication](results/cluster-13465875.md).
+The [0.4.0 regression tests](results/public-0.4.0.md) also compare archived file hashes and check every TSV anchor against both positions and classic output. See the [0.4.0 large-input results](../BENCHMARKS-0.4.0.md#large-datasets), [controlled scaling workloads](results/scaling-0.3.0.md), [GFF3 check](results/gff3-0.3.0.md) and [CIRAD replication](results/cluster-13468396.md).
 
 ## Release checks on CIRAD
 
 [Results of the 0.4.0 replay](results/cluster-13468396.md)
 
-The following commands are **project-specific**. They assume the two reference builds and earlier D3 report are still in place. Submit from the login node. Leave the checkout at the submitted commit until all jobs have completed.
+The following commands are **project-specific**. Set `MCX_ROOT` to the project directory containing `repository/` if it differs from the default. These checks assume the two reference builds and earlier D3 report are still in place. Submit from the login node. Leave the checkout at the submitted commit until all jobs have completed.
 
 ```bash
-cd /home/grardl/scratch_grardl/MCScanX-rs/repository
+cd "${MCX_ROOT:-$HOME/scratch_${USER}/MCScanX-rs}/repository"
 git pull --ff-only
 bash validation/submit_release.sh --recheck
 ```
@@ -91,7 +95,7 @@ The job requests 8 CPUs, 32 GB and 48 hours on `cpu-dedicated`, account `dedicat
 From a network-enabled login node, update the validation checkout inside the existing project directory. This leaves the historical source tree and datasets in place:
 
 ```bash
-base=/home/grardl/scratch_grardl/MCScanX-rs
+base="${MCX_ROOT:-$HOME/scratch_${USER}/MCScanX-rs}"
 repo="$base/repository"
 # First use only: git clone https://github.com/EdeZi/MCScanX-rs.git "$repo"
 cd "$repo"
@@ -140,7 +144,7 @@ Historical C++ job `12973674` completed in 45 h 10 min 34 s of Slurm wall time. 
 The following job reruns only Rust, in modern and legacy modes at 1 and 8 threads with three repetitions, and checks determinism. It compares legacy output against the completed historical C++ file. Modern output has no corresponding completed C++ reference in this job. Original inputs and C++ outputs are read only.
 
 ```bash
-cd /home/grardl/scratch_grardl/MCScanX-rs/repository
+cd "${MCX_ROOT:-$HOME/scratch_${USER}/MCScanX-rs}/repository"
 git pull --ff-only
 sbatch validation/run_d3_existing.slurm
 ```
@@ -156,7 +160,7 @@ The next step uses the existing failed comparison to select two divergent chromo
 The job runs the historical module, pinned legacy/modern C++, and matching Rust modes on each selected input. Before attributing differences, it verifies that the historical-module and Rust results reproduce their respective selected blocks from the full D3 run. Only block numbering and subset header statistics are recomputed for the projected expected files. Failure to reproduce makes the diagnostic invalid. All differences remain in `report.json`; a diagnostic exit 0 means the isolation is valid and Rust matches pinned references on these selected pairs, not that whole-D3 historical identity has been obtained.
 
 ```bash
-cd /home/grardl/scratch_grardl/MCScanX-rs/repository
+cd "${MCX_ROOT:-$HOME/scratch_${USER}/MCScanX-rs}/repository"
 git pull --ff-only
 sbatch validation/run_d3_pairs.slurm
 ```

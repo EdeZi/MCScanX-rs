@@ -1,0 +1,57 @@
+[
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum/pep/Triticum_aestivum.IWGSC.pep.all.fa.gz",
+    "sha256": "e7160b03331f20a4759f95819fe0918a82d09a16b1bcde1258f81ef5bd540a15",
+    "bytes": 33770973
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_arinalrfor/pep/Triticum_aestivum_arinalrfor.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "95ae074db7829887f396cc610916121c7868e9e704191d8c8db27faae2519f2b",
+    "bytes": 42557981
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_jagger/pep/Triticum_aestivum_jagger.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "34473097a272ccdc04298222b1c69fed9b652825058308fafaafba08ab6c318d",
+    "bytes": 41332804
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_julius/pep/Triticum_aestivum_julius.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "cc8c60bc5db559aa957c50135a0c4b0b93a55769c4be81e21f7419c4d9ecd172",
+    "bytes": 42183392
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_lancer/pep/Triticum_aestivum_lancer.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "3edad1fdd53efb15469ee1c87cfaef9d4cf50f02cbc576f25232b39808efef48",
+    "bytes": 41402651
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_landmark/pep/Triticum_aestivum_landmark.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "2a5aeda0b490564937677a425386bb0ce0e33fa59dcea291ff910dcccf095c96",
+    "bytes": 41420235
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_mace/pep/Triticum_aestivum_mace.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "689309313fde21ff5dd680c7e9f662684da680b147fbbba0df27bb519b068d6c",
+    "bytes": 41482274
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_mattis/pep/Triticum_aestivum_mattis.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "0eb5160dde2f9d96ff7b176ab1f0cb5a66f389803360e563724e6ed2fb54b421",
+    "bytes": 41542943
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_norin61/pep/Triticum_aestivum_norin61.PGSBv2.1.pep.all.fa.gz",
+    "sha256": "5afadc105a5c99c619c0277b887581c47270b29adf56a6507b97b1e6034a69f3",
+    "bytes": 42961786
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_stanley/pep/Triticum_aestivum_stanley.PGSBv2.2.pep.all.fa.gz",
+    "sha256": "9f96ceaf211d9d674e8a4e5d007c7d83f0e7721d6f7e635f182068e4d944ed4f",
+    "bytes": 41421644
+  },
+  {
+    "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/triticum_aestivum_renan/pep/Triticum_aestivum_renan.Triticum_aestivum_Renan_v2.1.pep.all.fa.gz",
+    "sha256": "d8ee88bf5bb9b4f362ac7ebc3c27425308e15b005024d5bb356e61f0ca8fda7d",
+    "bytes": 30477367
+  }
+]

@@ -1,0 +1,12 @@
+prefix	genome	format	coordinates	protein	cds
+Sb	Sorghum_bicolor_v5.1	phytozome	Sbicolor_730_v5.1.gene.gff3.gz	Sbicolor_730_v5.1.protein_primaryTranscriptOnly.fa.gz	Sbicolor_730_v5.1.cds_primaryTranscriptOnly.fa.gz
+R570	R570_v2.1	phytozome	SofficinarumxspontaneumR570_771_v2.1.gene.gff3	SofficinarumxspontaneumR570_771_v2.1.protein_primaryTranscriptOnly.fa	SofficinarumxspontaneumR570_771_v2.1.cds_primaryTranscriptOnly.fa
+POJ	POJ2878_2026	tab_bed	poj_transcripts_coords.txt	poj_prot_longest.fa	poj_cds_longest.fa
+LAP	LA_Purple_T2T_2026	gwh	GWHHOJF00000000.1.gff.gz	GWHHOJF00000000.1.Protein.faa.gz	GWHHOJF00000000.1.CDS.fasta.gz
+Npx	Np_X_v2021	geta_gff	Np-X.v2021.gff3.gz	Np-X.v2021.protein.fa.gz	Np-X.v2021.cds.fa.gz
+Mfl	Miscanthus_floridulus_RS2024	refseq_gff	Mfloridulus_RefSeq_RS2024_07_Misf19chr.gff3	GCF_019320115.1_ASM1932011v1_protein.faa.gz	GCF_019320115.1_ASM1932011v1_cds_from_genomic.fna.gz
+Msi	Miscanthus_sinensis_v7.1_2020	tab_mcscanx	Msinensis_497_v7.1.coordinates.tab	Msinensis_497_v7.1.protein_primaryTranscriptOnly.fa.gz	Msinensis_497_v7.1.cds_primaryTranscriptOnly.fa.gz
+Mlu	Miscanthus_lutarioriparius_2021	evm_cds_only	Mlu_HiC.gff3	-	Mlu_HiC_cds.fasta.gz
+Ruf	Erianthus_rufipilus_2023	geta_gff	Erufi.v20220328.chr.gff3.tar.gz	Erufi.v20220328.protein.fa.tar.gz	Erufi.v20220328.cds.fa.tar.gz
+Rok	Erianthus_rockii_2025	geta_gff	YN83-224.v2024.gff3.gz	YN83-224.v2024.protein.fa.gz	YN83-224.v2024.cds.fa.gz
+Tar	Tripidium_arundinaceum_2026	gwh	GWHGGGG00000000.1.gff.gz	GWHGGGG00000000.1.Protein.faa.gz	GWHGGGG00000000.1.CDS.fasta.gz

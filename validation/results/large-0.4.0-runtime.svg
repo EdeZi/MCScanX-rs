@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="278" viewBox="0 0 1000 278" role="img" aria-labelledby="title desc">
+<title id="title">Wall time (log scale)</title>
+<desc id="desc">Median of four runs per program on one thread. Whiskers span the minimum and maximum. Labels give C++ / Rust. Sugarcane &amp; relatives, C++ 49926.37 s, Rust 77.855 s. Wheat, C++ 9529.14 s, Rust 317.47 s.</desc>
+<rect width="1000" height="278" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="black">
+<circle cx="442.00" cy="32" r="8" fill="black"/>
+<text x="459.60" y="39" text-anchor="start" font-size="22" font-weight="400">MCScanX-rs</text>
+<rect x="609.40" y="25.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<text x="633.60" y="39" text-anchor="start" font-size="22" font-weight="400">MCScanX (C++)</text>
+<text x="235.00" y="100" text-anchor="end" font-size="22" font-weight="400">Sugarcane &amp; relatives</text>
+<path d="M325.06 92 L575.00 92" stroke="black" stroke-width="1.15" fill="none"/>
+<path d="M657.00 92 L917.71 92" stroke="black" stroke-width="1.15" fill="none"/>
+<text x="616.00" y="100" text-anchor="middle" font-size="24" font-weight="700">641×</text>
+<path d="M902.43 92 L921.08 92" stroke="black" stroke-width="3" fill="none"/>
+<path d="M902.43 86 L902.43 98" stroke="black" stroke-width="1.8" fill="none"/>
+<path d="M921.08 86 L921.08 98" stroke="black" stroke-width="1.8" fill="none"/>
+<path d="M300.58 92 L332.36 92" stroke="black" stroke-width="3" fill="none"/>
+<path d="M300.58 86 L300.58 98" stroke="black" stroke-width="1.8" fill="none"/>
+<path d="M332.36 86 L332.36 98" stroke="black" stroke-width="1.8" fill="none"/>
+<circle cx="325.06" cy="92" r="8" fill="black"/>
+<rect x="911.11" y="85.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<text x="235.00" y="169" text-anchor="end" font-size="22" font-weight="400">Wheat</text>
+<path d="M453.94 161 L575.00 161" stroke="black" stroke-width="1.15" fill="none"/>
+<path d="M657.00 161 L765.85 161" stroke="black" stroke-width="1.15" fill="none"/>
+<text x="616.00" y="169" text-anchor="middle" font-size="24" font-weight="700">30×</text>
+<path d="M750.93 161 L793.33 161" stroke="black" stroke-width="3" fill="none"/>
+<path d="M750.93 155 L750.93 167" stroke="black" stroke-width="1.8" fill="none"/>
+<path d="M793.33 155 L793.33 167" stroke="black" stroke-width="1.8" fill="none"/>
+<path d="M447.47 161 L461.55 161" stroke="black" stroke-width="3" fill="none"/>
+<path d="M447.47 155 L447.47 167" stroke="black" stroke-width="1.8" fill="none"/>
+<path d="M461.55 155 L461.55 167" stroke="black" stroke-width="1.8" fill="none"/>
+<circle cx="453.94" cy="161" r="8" fill="black"/>
+<rect x="759.25" y="154.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M264.00 197 L968.00 197" stroke="black" stroke-width="1.7" fill="none"/>
+<path d="M301.18 197 L301.18 204" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="301.18" y="227" text-anchor="middle" font-size="20" font-weight="400">1 min</text>
+<path d="M448.75 197 L448.75 204" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="448.75" y="227" text-anchor="middle" font-size="20" font-weight="400">5 min</text>
+<path d="M549.48 197 L549.48 204" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="549.48" y="227" text-anchor="middle" font-size="20" font-weight="400">15 min</text>
+<path d="M676.60 197 L676.60 204" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="676.60" y="227" text-anchor="middle" font-size="20" font-weight="400">1 h</text>
+<path d="M803.71 197 L803.71 204" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="803.71" y="227" text-anchor="middle" font-size="20" font-weight="400">4 h</text>
+<path d="M930.82 197 L930.82 204" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="930.82" y="227" text-anchor="middle" font-size="20" font-weight="400">16 h</text>
+<text x="616.00" y="263" text-anchor="middle" font-size="22" font-weight="400">Wall time (log scale)</text>
+</g>
+</svg>

@@ -14,7 +14,7 @@
   "original_report_sha256": "4f83c253413de7786bd3bd60bd2a3b9038251879aac1dfe0d54a197c02162480",
   "rust": {
     "bytes": 702912,
-    "path": "/scratch/users/grardl/MCScanX-rs/repository/target/release/mcscanx-rs",
+    "path": "mcscanx-rs",
     "sha256": "14792062258d31a22aaaa4f28d8e297c464e81d17aa8867f50c1d3717472c7f3"
   },
   "environment": {
@@ -31,19 +31,19 @@
   "input_before": {
     ".blast": {
       "bytes": 5704268390,
-      "path": "/scratch/users/grardl/ABBA_BABA_Saccharum_Miscanthus/03_annotations/02_syntelogs_MCScanX_Olivier/results/all_11gen.blast",
+      "path": "all_11gen.blast",
       "sha256": "476c63a6036d632c9ce592d7d3bd9efea114fd5a220659a6c3c3745bed8f5f7c"
     },
     ".gff": {
       "bytes": 80558415,
-      "path": "/scratch/users/grardl/ABBA_BABA_Saccharum_Miscanthus/03_annotations/02_syntelogs_MCScanX_Olivier/inputs/all_11gen.gff",
+      "path": "all_11gen.gff",
       "sha256": "25858aa54e122bbb672b7359e917f74221fa877970b0079d2ff176f604ff93d2"
     }
   },
   "inputs_and_reference_unchanged": true,
   "reference": {
     "bytes": 1253557025,
-    "path": "/scratch/users/grardl/ABBA_BABA_Saccharum_Miscanthus/03_annotations/02_syntelogs_MCScanX_Olivier/results/all_11gen.collinearity",
+    "path": "all_11gen.collinearity",
     "sha256": "d0094ed8e07b57432f5f53d404eb4b1c0e25b74973b1e90e58ccddf635d0df17"
   },
   "reference_binary_observed_now": {

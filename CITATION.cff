@@ -1,25 +1,26 @@
 cff-version: 1.2.0
 message: "Please cite this software and the original MCScanX paper listed in references."
 type: software
-title: "MCScanX-rs: multithreaded Rust reimplementation of the MCScanX collinearity engine"
+title: "MCScanX-rs — Parallel detection of collinear gene blocks in large genomes"
 authors:
   - family-names: Grard
     given-names: Louis
-version: 0.4.0
-date-released: "2026-12-26"
+version: 1.0.0-rc.1
 repository-code: "https://github.com/EdeZi/MCScanX-rs"
 license: BSD-2-Clause
 abstract: >-
-  Independent Rust implementation of the MCScanX collinearity engine for
-  gene positions and tabular BLAST hits. It processes chromosome pairs in
-  parallel, reads GFF3, BED and gzip inputs, and exports tabular anchors.
+  MCScanX-rs is an independent Rust implementation of the MCScanX collinearity engine. It detects conserved blocks of genes from gene positions and precomputed BLAST or DIAMOND hits. Chromosome pairs can be processed in parallel. The software accepts classic MCScanX input files, GFF3, named BED and gzip-compressed inputs. It writes .collinearity files and can export individual anchor pairs as TSV. The distribution includes a GFF3 converter, a worked example and scripts for comparison with the original C++ program.
 keywords:
   - MCScanX
   - synteny
   - collinearity
   - comparative genomics
+  - polyploidy
   - Rust
+  - parallel computing
   - GFF3
+  - BLAST
+  - DIAMOND
 references:
   - type: article
     title: "MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity"

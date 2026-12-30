@@ -1,6 +1,6 @@
 [package]
 name = "mcscanx-rs"
-version = "0.4.0"
+version = "1.0.0-rc.1"
 default-run = "mcscanx-rs"
 edition = "2021"
 authors = ["Louis Grard <louis.grard@cirad.fr>"]

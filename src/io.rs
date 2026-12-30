@@ -144,8 +144,8 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
     }
 
     // Borrow gene names directly from `genes` to avoid duplicating 1.5M+ heap strings.
-    let mut name_to_id: FxHashMap<&str, u32> =
-        FxHashMap::with_capacity_and_hasher(genes.len(), Default::default());
+    let mut name_to_id: std::collections::HashMap<&str, u32> =
+        std::collections::HashMap::with_capacity(genes.len());
     for g in &genes {
         name_to_id.insert(g.name.as_str(), g.gene_id);
     }
