@@ -12,6 +12,15 @@ Start with the [public comparison and reproducible benchmark](../BENCHMARKS.md).
 
 The [0.4.0 regression tests](results/public-0.4.0.md) also compare archived file hashes and check every TSV anchor against both positions and classic output. See the [0.4.0 large-input results](../BENCHMARKS-0.4.0.md#large-datasets), [controlled scaling workloads](results/scaling-0.3.0.md), [GFF3 check](results/gff3-0.3.0.md) and [CIRAD replication](results/cluster-13468396.md).
 
+### Full output with classic options
+
+On Linux, [check_full_options.py](check_full_options.py) compares the complete file set and bytes for two synthetic fixtures, eight option profiles, two upstream revisions and one or four Rust threads. These tests cover species filters, non-default scores, zero gaps, tied anchors and runs with no reported blocks. They are separate from the four public examples and are not timing measurements.
+
+```bash
+python3 validation/check_full_options.py --rust target/release/mcscanx-rs \
+  --references validation-references/public
+```
+
 ## Release checks on CIRAD
 
 [Results of the 0.4.0 replay](results/cluster-13468396.md)

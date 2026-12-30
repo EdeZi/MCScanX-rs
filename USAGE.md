@@ -6,7 +6,7 @@
 
 ### Prebuilt binaries
 
-These links target **1.0.0-rc.1** for testing. For the stable release, use [0.4.0](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0). Each archive contains both executables and a small example.
+The [**1.0.0-rc.1 release candidate**](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.0-rc.1) includes both executables and a small example. For a previous analysis, download the matching version from the [release history](https://github.com/EdeZi/MCScanX-rs/releases).
 
 Choose the archive matching the **machine that will run the analysis**. Linux servers commonly report `x86_64` or `aarch64` with `uname -m`. On macOS, `arm64` means Apple Silicon. Download [SHA256SUMS.txt](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0-rc.1/SHA256SUMS.txt) to check your archive.
 

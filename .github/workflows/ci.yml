@@ -69,6 +69,11 @@ jobs:
           python3 validation/summarize_diagnostic.py \
             --candidate "$RUNNER_TEMP/diagnostic-reference" --control "$RUNNER_TEMP/diagnostic-stable" \
             --output "$RUNNER_TEMP/diagnosis.json"
+      - name: Check full HTML and tandem output with classic options
+        run: |
+          python3 validation/check_full_options.py \
+            --rust "$PWD/target/release/mcscanx-rs" \
+            --references "$RUNNER_TEMP/mcscanx-references"
       - name: Save validation reports and build provenance
         if: always()
         uses: actions/upload-artifact@v4

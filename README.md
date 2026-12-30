@@ -1,8 +1,10 @@
 # MCScanX-rs
 
-MCScanX-rs is a multithreaded Rust reimplementation of the [MCScanX](https://github.com/wyp1125/MCScanX) collinearity engine for **faster synteny detection in large-scale genome comparisons**. It supports the classic command-line options and output formats, and can also read [GFF3, BED and gzip-compressed inputs](USAGE.md#explicit-inputs-and-output-prefix) directly.
+MCScanX-rs is a multithreaded Rust reimplementation of the [MCScanX](https://github.com/wyp1125/MCScanX) engine for **faster synteny and collinearity detection**. The time savings are especially valuable in large-scale genome comparisons, including studies of polyploid species.
 
-[**1.0.0-rc.1 pre-release**](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.0-rc.1) · [Stable 0.4.0](https://github.com/EdeZi/MCScanX-rs/releases/tag/v0.4.0) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
+It supports the classic MCScanX command-line options and output formats. You can also use [GFF3, BED and gzip-compressed files](USAGE.md#explicit-inputs-and-output-prefix) directly.
+
+[**Download the 1.0 release candidate**](USAGE.md#prebuilt-binaries) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
 
 **62.74× faster on 11 wheat assemblies.** With precomputed similarity hits and one CPU, median runtime fell from **1 h 06 min 46 s to 1 min 04 s**. The `.collinearity` files were **byte-identical to MCScanX output** in all four paired runs.
 
@@ -10,7 +12,7 @@ MCScanX-rs is a multithreaded Rust reimplementation of the [MCScanX](https://git
 
 ## Install and try it
 
-[Download the pre-release for Linux, macOS or Windows](USAGE.md#prebuilt-binaries). Extract the archive and run the example from the extracted directory.
+Choose the [Linux, macOS or Windows archive](USAGE.md#prebuilt-binaries) for your machine. Extract it and run this example from the extracted directory.
 
 ```bash
 ./bin/mcscanx-rs examples/tiny -a
