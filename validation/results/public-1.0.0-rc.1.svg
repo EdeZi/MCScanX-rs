@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="366" viewBox="0 0 1000 366" role="img" aria-labelledby="title desc">
+<title id="title">Speedup relative to MCScanX (C++)</title>
+<desc id="desc">Ratios of median times over six runs. Dots show one Rust thread and open squares show four. Both panels use the same scale.</desc>
+<rect width="1000" height="366" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="black">
+<circle cx="442.00" cy="24" r="8" fill="black"/>
+<text x="461.00" y="31" text-anchor="start" font-size="22" font-weight="400">1 thread</text>
+<rect x="615.40" y="17.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<text x="641.00" y="31" text-anchor="start" font-size="22" font-weight="400">4 threads</text>
+<text x="275.00" y="123" text-anchor="end" font-size="21" font-weight="400">Arabidopsis</text>
+<text x="275.00" y="171" text-anchor="end" font-size="21" font-weight="400">Arabidopsis + grape</text>
+<text x="275.00" y="219" text-anchor="end" font-size="21" font-weight="400">Rice + sorghum</text>
+<text x="275.00" y="267" text-anchor="end" font-size="21" font-weight="400">Rice + sorghum + maize</text>
+<text x="456.00" y="77" text-anchor="middle" font-size="22" font-weight="700">Modern</text>
+<path d="M401.71 116 L456.00 116" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="401.71" cy="116" r="8" fill="black"/>
+<rect x="449.40" y="109.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M501.28 164 L573.17 164" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="501.28" cy="164" r="8" fill="black"/>
+<rect x="566.57" y="157.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M464.77 212 L514.46 212" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="464.77" cy="212" r="8" fill="black"/>
+<rect x="507.86" y="205.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M488.96 260 L538.15 260" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="488.96" cy="260" r="8" fill="black"/>
+<rect x="531.55" y="253.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M304.00 286 L608.00 286" stroke="black" stroke-width="1.5" fill="none"/>
+<path d="M304.00 286 L304.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="304.00" y="316" text-anchor="middle" font-size="20" font-weight="400">1×</text>
+<path d="M380.00 286 L380.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="380.00" y="316" text-anchor="middle" font-size="20" font-weight="400">3×</text>
+<path d="M456.00 286 L456.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="456.00" y="316" text-anchor="middle" font-size="20" font-weight="400">5×</text>
+<path d="M532.00 286 L532.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="532.00" y="316" text-anchor="middle" font-size="20" font-weight="400">7×</text>
+<path d="M608.00 286 L608.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="608.00" y="316" text-anchor="middle" font-size="20" font-weight="400">9×</text>
+<text x="814.00" y="77" text-anchor="middle" font-size="22" font-weight="700">Legacy</text>
+<path d="M748.86 116 L798.80 116" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="748.86" cy="116" r="8" fill="black"/>
+<rect x="792.20" y="109.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M850.42 164 L910.00 164" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="850.42" cy="164" r="8" fill="black"/>
+<rect x="903.40" y="157.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M821.48 212 L855.65 212" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="821.48" cy="212" r="8" fill="black"/>
+<rect x="849.05" y="205.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M852.52 260 L884.66 260" stroke="black" stroke-width="1.15" fill="none"/>
+<circle cx="852.52" cy="260" r="8" fill="black"/>
+<rect x="878.06" y="253.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<path d="M662.00 286 L966.00 286" stroke="black" stroke-width="1.5" fill="none"/>
+<path d="M662.00 286 L662.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="662.00" y="316" text-anchor="middle" font-size="20" font-weight="400">1×</text>
+<path d="M738.00 286 L738.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="738.00" y="316" text-anchor="middle" font-size="20" font-weight="400">3×</text>
+<path d="M814.00 286 L814.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="814.00" y="316" text-anchor="middle" font-size="20" font-weight="400">5×</text>
+<path d="M890.00 286 L890.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="890.00" y="316" text-anchor="middle" font-size="20" font-weight="400">7×</text>
+<path d="M966.00 286 L966.00 293" stroke="black" stroke-width="1.5" fill="none"/>
+<text x="966.00" y="316" text-anchor="middle" font-size="20" font-weight="400">9×</text>
+<text x="635.00" y="353" text-anchor="middle" font-size="22" font-weight="400">Speedup over MCScanX (C++)</text>
+</g>
+</svg>

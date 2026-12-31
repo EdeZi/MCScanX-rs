@@ -1,10 +1,10 @@
 # Reproduce the 11-assembly wheat benchmark
 
-[Results](../../BENCHMARKS.md#large-datasets) · [Raw timings](../results/rc1-1.0.0.tsv) · [Candidate hashes](../results/rc1-1.0.0.json) · [Source files](wheat-sources.json)
+[Results](../../BENCHMARKS.md#large-datasets) · [Raw timings](../results/rc1-1.0.0.tsv) · [1.0.0 hashes](../results/rc1-1.0.0.json) · [Source files](wheat-sources.json)
 
-Use this recipe to rebuild the public input and compare the MCScanX-rs 1.0.0 candidate against [MCScanX C++ `0956cb8`](https://github.com/wyp1125/MCScanX/tree/0956cb8f900c152e2be8ba3196829e50ab454b94). See [sugarcane and relatives](grass-panel.md) for the other panel’s source annotations, filters and input hashes.
+Use this recipe to rebuild the public input and compare MCScanX-rs 1.0.0 against [MCScanX C++ `0956cb8`](https://github.com/wyp1125/MCScanX/tree/0956cb8f900c152e2be8ba3196829e50ab454b94). See [sugarcane and relatives](grass-panel.md) for the other panel’s source annotations, filters and input hashes.
 
-The candidate comparison took about **4½ hours for four pairs** after preparing the input. For a smaller test, run the [four upstream examples](../../BENCHMARKS.md#reproduce-the-comparison).
+The single-CPU comparison took about **4½ hours for four pairs** after preparing the input. For a smaller test, run the [four upstream examples](../../BENCHMARKS.md#reproduce-the-comparison).
 
 ## 1. Prepare the executables
 
@@ -20,7 +20,7 @@ cargo build --release --locked --target-dir "$work/target"
 diamond version
 ```
 
-Run `python3 validation/check_rc1.py` to verify the [candidate source hashes](../results/rc1-sources.sha256). The script accounts for the change of Cargo version from `1.0.0` on the cluster to `1.0.0-rc.1` for distribution. The replay script checks the inputs and expected C++ output against the original 0.4.0 reference archive. The same input and output hashes were verified for the 1.0.0 candidate.
+Run `python3 validation/check_rc1.py` to verify the [1.0.0 source hashes](../results/rc1-sources.sha256). The 1.0.0 source files match the cluster build manifest. The replay script checks the inputs and expected C++ output against the original 0.4.0 reference archive. The same input and output hashes were verified for 1.0.0.
 
 ## 2. Prepare positions and similarity hits
 
@@ -58,4 +58,4 @@ Compare the median time per executable across the four runs. Hardware, compiler 
 
 ## Verify the archived numbers offline
 
-Run `python3 validation/check_rc1.py` for the candidate. The [0.4.0 comparison](../../BENCHMARKS-0.4.0.md) has its own check, `python3 validation/plot_large.py --check`.
+Run `python3 validation/check_rc1.py` for 1.0.0. The [0.4.0 comparison](../../BENCHMARKS-0.4.0.md) has its own check, `python3 validation/plot_large.py --check`.

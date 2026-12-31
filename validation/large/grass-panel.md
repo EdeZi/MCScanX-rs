@@ -1,8 +1,8 @@
 # Sugarcane and relatives
 
-[Archived 0.4.0 results](../../BENCHMARKS-0.4.0.md#large-datasets) · [Input filenames](grass-sources.tsv) · [Selection counts](grass-counts.tsv) · [File hashes](../results/large-0.4.0.json)
+[1.0.0 results](../../BENCHMARKS.md#large-datasets) · [Input filenames](grass-sources.tsv) · [Selection counts](grass-counts.tsv) · [File hashes](../results/rc1-1.0.0.json)
 
-The archived **0.4.0** comparison used 11 published assemblies, labelled D3 in the archived measurements. We harmonized existing annotations and retained one protein per locus. The timed step starts with **1,529,926 gene positions** and **66,152,872 precomputed similarity hits**.
+The 1.0.0 and 0.4.0 comparisons used the same 11 published assemblies, labelled D3 in the measurement files. We harmonized existing annotations and retained one protein per locus. The timed step starts with **1,529,926 gene positions** and **66,152,872 precomputed similarity hits**.
 
 ## Which assemblies were used?
 
@@ -39,4 +39,4 @@ diamond blastp --query all_11gen.protein.fa --db panel --out all_11gen.blast \
 
 ## What can be reproduced?
 
-The [archive](../results/large-0.4.0.json) records SHA-256 digests for the exact `all_11gen.gff`, `all_11gen.blast` and output files under `datasets.D3`. The inputs match the [earlier validation](../results/cluster-13465876.json). The prepared files and intermediate coordinate tables are outside this repository. For a complete replay from public downloads, use the [wheat benchmark](README.md). Its search uses five targets per other assembly and excludes within-assembly comparisons. Both input preparation and assembly composition differ between the panels.
+The [1.0.0 archive](../results/rc1-1.0.0.json) records SHA-256 digests for the exact `all_11gen.gff`, `all_11gen.blast` and output files under `panels.D3`. The inputs match the [earlier validation](../results/cluster-13465876.json). The prepared files and intermediate coordinate tables are outside this repository. For a complete replay from public downloads, use the [wheat benchmark](README.md). Its search uses five targets per other assembly and excludes within-assembly comparisons. Both input preparation and assembly composition differ between the panels.

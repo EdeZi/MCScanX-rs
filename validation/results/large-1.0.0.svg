@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="290" viewBox="0 0 1280 290" role="img" aria-labelledby="title desc">
+<title id="title">Elapsed time and peak resident memory on one CPU</title>
+<desc id="desc">Four runs per program. Median times and ranges on a logarithmic axis and median peak memory on a linear axis. Sugarcane &amp; relatives: 34638.975 s vs 67.82 s, 15.21 vs 2.17 GiB. Wheat: 4005.67 s vs 63.845 s, 11.86 vs 2.43 GiB.</desc>
+<rect width="1280" height="290" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="black">
+<circle cx="500.00" cy="27" r="8" fill="black"/>
+<text x="519.00" y="34" text-anchor="start" font-size="22" font-weight="400">MCScanX-rs</text>
+<rect x="683.40" y="20.40" width="13.20" height="13.20" fill="white" stroke="black" stroke-width="2.0"/>
+<text x="709.00" y="34" text-anchor="start" font-size="22" font-weight="400">MCScanX (C++)</text>
+<text x="260.00" y="36" text-anchor="start" font-size="26" font-weight="700">A</text>
+<text x="922.00" y="36" text-anchor="start" font-size="26" font-weight="700">B</text>
+<text x="235.00" y="98" text-anchor="end" font-size="22" font-weight="400">Sugarcane &amp; relatives</text>
+<path d="M299.88 90 L492.42 90" stroke="black" stroke-width="1.3" fill="none"/>
+<path d="M578.42 90 L770.95 90" stroke="black" stroke-width="1.3" fill="none"/>
+<text x="535.42" y="98" text-anchor="middle" font-size="23" font-weight="700">511×</text>
+<path d="M966.84 90 L1235.72 90" stroke="black" stroke-width="1.3" fill="none"/>
+<path d="M294.54 90 L303.21 90" stroke="black" stroke-width="2" fill="none"/>
+<path d="M294.54 79 L294.54 101" stroke="black" stroke-width="1.5" fill="none"/>
+<path d="M303.21 79 L303.21 101" stroke="black" stroke-width="1.5" fill="none"/>
+<circle cx="299.88" cy="90" r="7" fill="black"/>
+<circle cx="966.84" cy="90" r="7" fill="black"/>
+<path d="M764.70 90 L776.84 90" stroke="black" stroke-width="2" fill="none"/>
+<path d="M764.70 79 L764.70 101" stroke="black" stroke-width="1.5" fill="none"/>
+<path d="M776.84 79 L776.84 101" stroke="black" stroke-width="1.5" fill="none"/>
+<rect x="765.18" y="84.22" width="11.55" height="11.55" fill="white" stroke="black" stroke-width="1.75"/>
+<rect x="1229.95" y="84.22" width="11.55" height="11.55" fill="white" stroke="black" stroke-width="1.75"/>
+<text x="235.00" y="171" text-anchor="end" font-size="22" font-weight="400">Wheat</text>
+<path d="M295.32 163 L408.66 163" stroke="black" stroke-width="1.3" fill="none"/>
+<path d="M494.66 163 L607.99 163" stroke="black" stroke-width="1.3" fill="none"/>
+<text x="451.66" y="171" text-anchor="middle" font-size="23" font-weight="700">63×</text>
+<path d="M972.08 163 L1166.59 163" stroke="black" stroke-width="1.3" fill="none"/>
+<path d="M293.18 163 L299.02 163" stroke="black" stroke-width="2" fill="none"/>
+<path d="M293.18 152 L293.18 174" stroke="black" stroke-width="1.5" fill="none"/>
+<path d="M299.02 152 L299.02 174" stroke="black" stroke-width="1.5" fill="none"/>
+<circle cx="295.32" cy="163" r="7" fill="black"/>
+<circle cx="972.08" cy="163" r="7" fill="black"/>
+<path d="M603.94 163 L608.91 163" stroke="black" stroke-width="2" fill="none"/>
+<path d="M603.94 152 L603.94 174" stroke="black" stroke-width="1.5" fill="none"/>
+<path d="M608.91 152 L608.91 174" stroke="black" stroke-width="1.5" fill="none"/>
+<rect x="602.22" y="157.22" width="11.55" height="11.55" fill="white" stroke="black" stroke-width="1.75"/>
+<rect x="1160.82" y="157.22" width="11.55" height="11.55" fill="white" stroke="black" stroke-width="1.75"/>
+<path d="M260.00 203 L840.00 203" stroke="black" stroke-width="1.7" fill="none"/>
+<path d="M290.63 203 L290.63 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="290.63" y="235" text-anchor="middle" font-size="20" font-weight="400">1 min</text>
+<path d="M412.21 203 L412.21 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="412.21" y="235" text-anchor="middle" font-size="20" font-weight="400">5 min</text>
+<path d="M495.20 203 L495.20 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="495.20" y="235" text-anchor="middle" font-size="20" font-weight="400">15 min</text>
+<path d="M599.92 203 L599.92 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="599.92" y="235" text-anchor="middle" font-size="20" font-weight="400">1 h</text>
+<path d="M704.65 203 L704.65 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="704.65" y="235" text-anchor="middle" font-size="20" font-weight="400">4 h</text>
+<path d="M809.37 203 L809.37 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="809.37" y="235" text-anchor="middle" font-size="20" font-weight="400">16 h</text>
+<text x="550.00" y="274" text-anchor="middle" font-size="22" font-weight="400">Elapsed time (log scale)</text>
+<path d="M922.00 203 L1252.00 203" stroke="black" stroke-width="1.7" fill="none"/>
+<path d="M922.00 203 L922.00 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="922.00" y="235" text-anchor="middle" font-size="20" font-weight="400">0</text>
+<path d="M1004.50 203 L1004.50 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="1004.50" y="235" text-anchor="middle" font-size="20" font-weight="400">4</text>
+<path d="M1087.00 203 L1087.00 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="1087.00" y="235" text-anchor="middle" font-size="20" font-weight="400">8</text>
+<path d="M1169.50 203 L1169.50 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="1169.50" y="235" text-anchor="middle" font-size="20" font-weight="400">12</text>
+<path d="M1252.00 203 L1252.00 210" stroke="black" stroke-width="1.7" fill="none"/>
+<text x="1252.00" y="235" text-anchor="middle" font-size="20" font-weight="400">16</text>
+<text x="1087.00" y="274" text-anchor="middle" font-size="22" font-weight="400">Peak RSS (GiB)</text>
+</g>
+</svg>

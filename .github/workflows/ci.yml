@@ -18,6 +18,9 @@ jobs:
         run: cargo test --locked --verbose
       - name: Build release binary
         run: cargo build --release --locked --verbose
+      - name: Verify the archived 1.0.0 source files and paired timings before release
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Release v1.0.0'
+        run: python3 validation/check_rc1.py
       - name: Check GNU candidate tie ordering and heap fallback
         run: python3 validation/check_tie_sort.py --output "$RUNNER_TEMP/tie-order"
       - name: Test validation comparator and scripts
@@ -31,6 +34,7 @@ jobs:
           bash -n validation/submit_release.sh
           python3 validation/plot_public.py
           python3 validation/plot_public.py --version 0.4.0
+          python3 validation/plot_1_0.py --check
           git diff --exit-code -- validation/results/public-0.2.1.svg validation/results/public-0.4.0.svg
           bash -n validation/run_d3_pinned.slurm
       - name: Build pinned C++ references with optimization

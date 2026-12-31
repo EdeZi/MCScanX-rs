@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — 2026-12-31
+
+- Preserve the release candidate’s Rust sources, classic command-line options and output formats.
+- Add full-output comparisons with species filters, tied matches, non-default scores and empty block sets. See [validation](validation/README.md#full-output-with-classic-options).
+- Document the [large genome comparisons](BENCHMARKS.md) and [visualization tools](README.md#visualize-synteny).
+
 ## 1.0.0-rc.1 (pre-release)
 
 - Use Rust's standard hash table to retrieve gene indices from hit identifiers. Only the name lookup changes. Coordinates, hit scores, chaining, E-values and file formats retain the 0.4.0 rules.

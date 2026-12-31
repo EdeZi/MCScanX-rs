@@ -15,6 +15,64 @@
   },
   "format_checks": 32,
   "panels": {
+    "D3": {
+      "arms": [
+        "cpp",
+        "rust"
+      ],
+      "byte_identical": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "commands": {
+        "cpp": [
+          "-a",
+          "case"
+        ],
+        "rust": [
+          "case",
+          "-a",
+          "-t",
+          "1"
+        ]
+      },
+      "counts": [
+        1529926,
+        249685,
+        18231222
+      ],
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "inputs": {
+        ".blast": "476c63a6036d632c9ce592d7d3bd9efea114fd5a220659a6c3c3745bed8f5f7c",
+        ".gff": "25858aa54e122bbb672b7359e917f74221fa877970b0079d2ff176f604ff93d2"
+      },
+      "job": "13475791",
+      "output": "f5808c8974028d745752478526c06789dc692f4257ae23197592fec417383622",
+      "pairs": 4,
+      "ratio_of_medians": "510.7487",
+      "report_sha256": "ed4eda078da84b870267ee4584ec18c81ff3079490277a2aac00e628ebd6ed70",
+      "statistics": {
+        "cpp": {
+          "median_rss_kib": 15949622.0,
+          "median_s": "34638.975",
+          "range_s": [
+            "31888.40",
+            "37447.71"
+          ]
+        },
+        "rust": {
+          "median_rss_kib": 2279558.0,
+          "median_s": "67.82",
+          "range_s": [
+            "63.19",
+            "70.87"
+          ]
+        }
+      },
+      "tsv_sha256": "cec9109c1441d7cb2b4c881e67d87898b40f7da040b4fdcf8347dcc7306555a7"
+    },
     "D3-threads": {
       "arms": [
         "rust",
@@ -554,7 +612,7 @@
   "rust_binary_sha256": "185323090e280c0190450d7f15ddb3597241d1a51b5dc4c778b1724713331fcf",
   "source_manifest_sha256": "ae36ea4126ac5acaf0772ec1de7eb783fdada680847fe2cfb8b9ff17032ab4e8",
   "stage": "1.0.0 RC1",
-  "table_sha256": "afaad82006cebed0b2b05116ee809745d57eaeed73cd74e7b08bb41788b6c4dd",
+  "table_sha256": "c1df1951042aef56a4e44fb0df5579accdd7e34d0aa22aa36e23cdf3adfc44bb",
   "validation_job": "13475790",
   "verified_primary": 32
 }

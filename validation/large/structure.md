@@ -1,8 +1,8 @@
 # Why gene count alone does not predict runtime
 
-[Measured times](../../BENCHMARKS-0.4.0.md#large-datasets) · [Sugarcane panel](grass-panel.md) · [Wheat protocol](README.md) · [Input hashes](../results/large-0.4.0.json)
+[Measured times](../../BENCHMARKS.md#large-datasets) · [Sugarcane panel](grass-panel.md) · [Wheat protocol](README.md) · [Input hashes](../results/rc1-1.0.0.json)
 
-In the archived 0.4.0 comparison, the two panels have almost the same number of genes. With one thread, the C++ reference took **5.24 times as long on sugarcane and relatives** as on wheat. MCScanX-rs took **4.08 times as long on wheat** as on sugarcane and relatives. These factors multiply to explain the difference between the two speedup ratios. The counts below help interpret the C++ part of that comparison.
+The two panels have almost the same number of genes. With one CPU, the C++ reference took **8.65 times as long on sugarcane and relatives** as on wheat. MCScanX-rs took **1.06 times as long**. This difference in how the two programs scale across the panels accounts for the gap between the measured speedups (510.75× and 62.74×). The counts below illustrate why the amount of work depends on the distribution of matches.
 
 ## How many times does the reference scan the matches?
 
@@ -22,7 +22,7 @@ For each eligible pair, [`feed_dag`](https://github.com/wyp1125/MCScanX/blob/095
 
 ## Check the counts
 
-These counts come from the Rust import of the [two archived inputs](../results/large-0.4.0.json). The last row is calculated from the reference source code. It is an operation count, independent of the timing measurements. To check the counts using the 0.4.0 library on Linux, first prepare the wheat input through [step 2](README.md#2-prepare-positions-and-similarity-hits). From the repository root in the same shell, run the following commands.
+These counts come from the Rust import of the [two archived inputs](../results/large-0.4.0.json). The last row is calculated from the reference source code. It is an operation count, independent of the timing measurements. To check the counts using the 1.0.0 library on Linux, first prepare the wheat input through [step 2](README.md#2-prepare-positions-and-similarity-hits). From the repository root in the same shell, run the following commands.
 
 ```bash
 cargo build --lib --locked --release --target-dir "$work/target"

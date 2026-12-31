@@ -4,11 +4,16 @@ MCScanX-rs is a multithreaded Rust reimplementation of the [MCScanX](https://git
 
 It supports the classic MCScanX command-line options and output formats. You can also use [GFF3, BED and gzip-compressed files](USAGE.md#explicit-inputs-and-output-prefix) directly.
 
-[**Download the 1.0 release candidate**](USAGE.md#prebuilt-binaries) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
+[**Download 1.0.0**](USAGE.md#prebuilt-binaries) · [Usage](USAGE.md) · [Benchmarks](BENCHMARKS.md)
 
-**62.74× faster on 11 wheat assemblies.** With precomputed similarity hits and one CPU, median runtime fell from **1 h 06 min 46 s to 1 min 04 s**. The `.collinearity` files were **byte-identical to MCScanX output** in all four paired runs.
+On one CPU, both programs produced **byte-identical `.collinearity` files** in all eight paired runs.
 
-[Sugarcane and relatives (11 assemblies) · Benchmark in progress](BENCHMARKS.md#large-datasets)
+| 11 assemblies per dataset | MCScanX (C++) | MCScanX-rs | Speedup |
+| :--- | ---: | ---: | ---: |
+| Sugarcane and relatives | 9 h 37 min 19 s | 1 min 08 s | **510.75×** |
+| Wheat | 1 h 06 min 46 s | 1 min 04 s | **62.74×** |
+
+Medians of four runs per program with precomputed similarity hits. [Figures, raw timings and input availability](BENCHMARKS.md#large-datasets).
 
 ## Install and try it
 
