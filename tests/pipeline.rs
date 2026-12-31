@@ -169,6 +169,49 @@ fn no_html_preserves_tandems_and_pairwise_still_skips_them() {
 }
 
 #[test]
+fn tandem_rows_follow_the_cpp_combined_key_order() {
+    let c = Case::new();
+    c.put(
+        "case.gff",
+        "aa1\tz\t1\t1\naa1\ta\t2\t2\naa1\ta!\t3\t3\naa1\ty\t4\t4\naa1\ta1\t5\t5\n",
+    );
+    let mut hits = String::new();
+    for (q, s) in [("a", "z"), ("y", "a!"), ("y", "a1"), ("a1", "y")] {
+        hits.push_str(&format!("{q}\t{s}\t99\t1\t0\t0\t1\t1\t1\t1\t1e-10\t7\n"));
+    }
+    c.put("case.blast", hits);
+    // Both C++ references sort the keys a!&y, a&z, a1&y, then emit in genomic order.
+    for args in [&["case"][..], &["case", "--no-html"]] {
+        c.ok(args);
+        assert_eq!(c.read("case.tandem"), b"a!,y\nz,a\ny,a1\n");
+        fs::remove_file(c.0.join("case.tandem")).unwrap();
+    }
+}
+
+#[test]
+fn chromosome_pages_never_replace_each_other() {
+    let c = Case::new();
+    c.put("case.gff", GFF.replace("bb1\t", "AA1\t"));
+    c.put("case.blast", "");
+    c.put("probe", "");
+    let aliases = c.0.join("PROBE").exists();
+    // Check both a fresh directory and a classic rerun.
+    for _ in 0..2 {
+        let out = c.run(&["case"]);
+        let first = String::from_utf8(c.read("case.html/AA1.html")).unwrap();
+        assert!(first.contains("bb01"));
+        if aliases {
+            assert_eq!(out.status.code(), Some(1));
+            assert!(String::from_utf8_lossy(&out.stderr).contains("--no-html"));
+        } else {
+            assert!(out.status.success());
+            assert_ne!(c.read("case.html/aa1.html"), first.as_bytes());
+        }
+    }
+    c.ok(&["case", "--no-html"]);
+}
+
+#[test]
 fn prefix_prefers_plain_files_and_gzip_corruption_is_reported() {
     let c = Case::new();
     c.put("out.gff.gz", gzip(GFF.as_bytes()));

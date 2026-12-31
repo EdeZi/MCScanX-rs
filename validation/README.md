@@ -4,7 +4,7 @@ Compare MCScanX-rs with two pinned versions of the original C++ engine, and chec
 
 ## Large datasets
 
-The [1.0.0 results](../BENCHMARKS.md) and [0.4.0 archive](../BENCHMARKS-0.4.0.md) refer to different executables. The [wheat protocol](large/README.md) rebuilds the public panel from 11 assemblies and compares four paired runs. For 1.0.0 run `python3 validation/check_rc1.py` and `python3 validation/plot_1_0.py --check`. For 0.4.0, use `python3 validation/plot_large.py --check` to verify the archived measurements and figures offline.
+The [1.0.0 results](../BENCHMARKS.md) and [0.4.0 archive](../BENCHMARKS-0.4.0.md) refer to different executables. The [wheat protocol](large/README.md) rebuilds the public panel from 11 assemblies and compares four paired runs. From the [v1.0.0 checkout](../BENCHMARKS.md#reproduce-the-comparison), run `python3 validation/check_rc1.py` and `python3 validation/plot_1_0.py --check`. For 0.4.0, use `python3 validation/plot_large.py --check` to verify the archived measurements and figures offline.
 
 ## Public checks
 

@@ -145,6 +145,17 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
     fs::create_dir_all(&html_dir)
         .map_err(|e| format!("Can't create HTML directory {}: {}", html_dir, e))?;
 
+    // Only overwrite exact filenames from a previous classic run. Let the
+    // filesystem decide whether two new names (e.g. AA1 and aa1) alias.
+    let mut previous = std::collections::HashSet::new();
+    let list_error = |e| format!("Can't list HTML directory {html_dir}: {e}");
+    for entry in fs::read_dir(&html_dir).map_err(list_error)? {
+        let entry = entry.map_err(list_error)?;
+        if entry.file_type().map_err(list_error)?.is_file() {
+            previous.insert(entry.file_name());
+        }
+    }
+
     let mut prev_mol_id: Option<u32> = None;
     let mut cur_writer: Option<BufWriter<File>> = None;
 
@@ -155,9 +166,23 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
                 w.flush().map_err(|e| e.to_string())?;
             }
             let mol_name = &dataset.mols[g.mol_id as usize];
-            let html_path = Path::new(&html_dir).join(format!("{}.html", mol_name));
-            let f = File::create(&html_path)
-                .map_err(|e| format!("Can't create {}: {}", html_path.display(), e))?;
+            let filename = format!("{mol_name}.html");
+            let html_path = Path::new(&html_dir).join(&filename);
+            let f = if previous.remove(std::ffi::OsStr::new(&filename)) {
+                File::create(&html_path)
+            } else {
+                File::create_new(&html_path)
+            }
+            .map_err(|e| {
+                if e.kind() == std::io::ErrorKind::AlreadyExists {
+                    format!(
+                        "Conflicting HTML filename {}. Use distinct chromosome names or --no-html.",
+                        html_path.display()
+                    )
+                } else {
+                    format!("Can't create {}: {e}", html_path.display())
+                }
+            })?;
             let mut w = BufWriter::new(f);
             writeln!(
                 w,
@@ -237,30 +262,15 @@ pub fn write_tandems(
     }
 
     if !tandem_pairs.is_empty() {
-        // Sort in exact MCScanX `blast_map` key order (`min(name1,name2) + "&" + max(name1,name2)`).
-        tandem_pairs.sort_unstable_by(|&(a1, a2), &(b1, b2)| {
-            let (na1, na2) = {
-                let x = dataset.genes[a1 as usize].name.as_str();
-                let y = dataset.genes[a2 as usize].name.as_str();
-                if x < y {
-                    (x, y)
-                } else {
-                    (y, x)
-                }
-            };
-            let (nb1, nb2) = {
-                let x = dataset.genes[b1 as usize].name.as_str();
-                let y = dataset.genes[b2 as usize].name.as_str();
-                if x < y {
-                    (x, y)
-                } else {
-                    (y, x)
-                }
-            };
-            na1.as_bytes()
-                .cmp(nb1.as_bytes())
-                .then_with(|| na2.as_bytes().cmp(nb2.as_bytes()))
-        });
+        // The C++ map sorts the joined key, including '&'. A tuple of names
+        // would put "a&z" before "a!&y". Compare bytes without allocating keys.
+        let key = |(a, b): (u32, u32)| {
+            let x = dataset.genes[a as usize].name.as_str();
+            let y = dataset.genes[b as usize].name.as_str();
+            let (lo, hi) = if x < y { (x, y) } else { (y, x) };
+            lo.bytes().chain([b'&']).chain(hi.bytes())
+        };
+        tandem_pairs.sort_unstable_by(|&a, &b| key(a).cmp(key(b)));
 
         let tandem_path = format!("{}.tandem", prefix);
         println!("Tandem pairs written to {}", tandem_path);

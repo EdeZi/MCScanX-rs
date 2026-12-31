@@ -62,9 +62,16 @@ These medians belong to a separate experiment. Use the one-CPU table above for t
 
 The [four public examples](validation/public_inputs.json) cover two [versions of the C++ engine](validation/build_stable_references.py), pairwise and full output, and one and four Rust threads. In all **32 primary comparisons**, each expected file had the same SHA-256 digest. The full runs also check HTML and tandem outputs. A separate set of **32 format checks** covers compressed inputs, GFF3, BED and suppression of HTML. The tests verify tabular anchors against the classic output. Another [64 full-mode comparisons](validation/README.md#full-output-with-classic-options) check synthetic inputs under eight option profiles, including cases with no blocks.
 
-The checks establish agreement for these inputs and modes. The [original toolkit](https://github.com/wyp1125/MCScanX) also includes programs outside this project's scope. These tests do not measure biological accuracy.
+The checks establish agreement for these inputs and modes. See [compatibility details](USAGE.md#what-stays-the-same) for behavior with other inputs and filesystems. The [original toolkit](https://github.com/wyp1125/MCScanX) also includes programs outside this project's scope. These tests do not measure biological accuracy.
 
 ## Reproduce the comparison
+
+Start from the [1.0.0 source](https://github.com/EdeZi/MCScanX-rs/tree/v1.0.0) so that the source hashes match the benchmark. In a fresh directory, run the following.
+
+```bash
+git clone --depth 1 --branch v1.0.0 https://github.com/EdeZi/MCScanX-rs.git
+cd MCScanX-rs
+```
 
 Follow the [wheat protocol](validation/large/README.md) to prepare the public inputs. For a smaller comparison on Linux with Git, Bash, G++, Rust, Python 3.9+ and GNU time, run the following from the source directory.
 

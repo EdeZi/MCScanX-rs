@@ -42,7 +42,7 @@ cargo install --git https://github.com/EdeZi/MCScanX-rs.git --tag v1.0.0 --locke
 mcscanx-rs --version
 ```
 
-For a specific commit, replace `--tag v1.0.0` with `--rev COMMIT` and supply the full Git commit. For offline builds from a checkout, first populate the Cargo cache on a networked machine with the same shared Cargo home. The gzip decoder uses the pure Rust backend of flate2.
+The main branch includes [unreleased changes](CHANGELOG.md#unreleased). To install a specific commit, replace `--tag v1.0.0` with `--rev COMMIT` and supply the full Git commit. For offline builds from a checkout, first populate the Cargo cache on a networked machine with the same shared Cargo home. The gzip decoder uses the pure Rust backend of flate2.
 
 ```bash
 cargo fetch --locked  # once with network access
@@ -69,11 +69,18 @@ MCScanX-rs implements the MCScanX rules for filtering matches, chaining gene pai
 
 **What is included?** The archives contain `mcscanx-rs` and the optional `mcscanx-gff3` converter. The [original toolkit](https://github.com/wyp1125/MCScanX) supplies the separate `MCScanX_h` program for homology files, `duplicate_gene_classifier` and the Java plotters.
 
+**Optional files in 1.0.0.** Two [known differences](CHANGELOG.md#unreleased) leave `.collinearity` unchanged.
+
+- On a case-insensitive filesystem, chromosome names such as `AA1` and `aa1` write to the same HTML page. Use names that differ by more than case, or pass `--no-html`.
+- If one gene ID extends another with punctuation that sorts before `&` (such as `a` and `a!`), the same tandem pairs can appear in a different row order from C++.
+
 ## Input files
 
 In classic mode, use the same prefix for both tab-separated files. Do not include an extension on the command line. The [example positions](examples/tiny.gff) and [example hits](examples/tiny.blast) can be inspected directly.
 
-**`genomes.gff`** is a simplified MCScanX position table. Supply chromosome, unique gene ID, start and end. The program orders genes using column 3, then the ID to resolve ties. For nine-column GFF3, [pass the annotation directly](#explicit-inputs-and-output-prefix) or [convert it](#gff3-conversion). The first two bytes of each chromosome name define the species for `-b`, so use distinct two-letter prefixes.
+**`genomes.gff`** is a simplified MCScanX position table. Supply chromosome, unique gene ID, start and end. The program orders genes using column 3, then the ID to resolve ties. For nine-column GFF3, [pass the annotation directly](#explicit-inputs-and-output-prefix) or [convert it](#gff3-conversion).
+
+Give every chromosome a unique name across the combined set. The first two bytes of each chromosome name define the species for `-b`. For example, `aa_1` and `bb_1` belong to different species, while `chr1` and `chr2` both start with `ch`. Use the [converter](#gff3-conversion) to add species codes.
 
 ```text
 aa1	aa01	1000	1700
@@ -123,7 +130,7 @@ Files ending in `.gz` are read incrementally with the [multi-member gzip decoder
 
 ## GFF3 conversion
 
-`cargo install --path . --locked` installs the optional `mcscanx-gff3` converter alongside the original command. If you already have the four-column position table, skip conversion.
+Both the prebuilt archives and the [Cargo installation](#build-from-source) include `mcscanx-gff3`. If you already have the four-column position table, skip conversion.
 
 ```bash
 # From the repository root, using a fresh output prefix

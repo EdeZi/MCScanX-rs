@@ -8,7 +8,7 @@ The single-CPU comparison took about **4½ hours for four pairs** after preparin
 
 ## 1. Prepare the executables
 
-Work from the repository root in a checkout containing this guide. Use a fresh working directory for data. Requirements are Linux, Bash, Git, Python 3.9+, GNU `/usr/bin/time`, G++, Rust with Cargo and [DIAMOND 2.1.13](https://github.com/bbuchfink/diamond/releases/tag/v2.1.13) on PATH. The archived runs used GCC 14.3.0 and rustc 1.91.1.
+Work from the repository root of the [v1.0.0 checkout](../../BENCHMARKS.md#reproduce-the-comparison). Use a fresh working directory for data. Requirements are Linux, Bash, Git, Python 3.9+, GNU `/usr/bin/time`, G++, Rust with Cargo and [DIAMOND 2.1.13](https://github.com/bbuchfink/diamond/releases/tag/v2.1.13) on PATH. The archived runs used GCC 14.3.0 and rustc 1.91.1.
 
 ```bash
 set -euo pipefail
