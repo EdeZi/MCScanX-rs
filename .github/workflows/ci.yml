@@ -100,6 +100,11 @@ jobs:
           ln -s "$RUNNER_TEMP/companions" "$root/check"
           bash validation/v11/fetch.sh "$root"
           bash validation/v11/smoke.sh "$root"
+      - name: Prepare isolated Linux environment manager
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[genespace]')
+        uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462
+        with:
+          init-shell: none
       - name: Run GENESPACE from synthetic peptides to pangenes
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[genespace]')
         run: |
@@ -110,9 +115,9 @@ jobs:
           ln -s "$v" "$root/repo/validation/v11"
           ln -s "$RUNNER_TEMP/companions" "$root/check"
           python3 "$v/miniature.py" "$root"
-          source "$CONDA/etc/profile.d/conda.sh"
-          conda create -y -p "$root/gs-env" --override-channels -c conda-forge -c bioconda --file "$v/environment.txt"
-          conda activate "$root/gs-env"
+          eval "$(micromamba shell hook -s bash)"
+          micromamba create -y -p "$root/gs-env" --override-channels -c conda-forge -c bioconda --file "$v/environment.txt"
+          micromamba activate "$root/gs-env"
           export R_LIBS_USER="$root/gs-lib" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
           R CMD INSTALL --library="$root/gs-lib" "$RUNNER_TEMP/gs-smoke/GENESPACE"
           Rscript --vanilla "$v/full.R" "$root" "$root/per_genome" 2
