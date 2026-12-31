@@ -4,6 +4,8 @@ MCScanX-rs finds blocks of genes whose order is conserved within or between geno
 
 [**Download 1.0.1**](USAGE.md#prebuilt-binaries) · [User guide](USAGE.md) · [Input formats](USAGE.md#explicit-inputs-and-output-prefix) · [Benchmarks](BENCHMARKS.md) · [Citation](#citation)
 
+> **1.1 development branch.** [Homology tables and duplicate gene classification](USAGE.md#companion-programs-in-11-development) are available from source. Rust initializes two coordinates left unset in the upstream homology reader. This can change the [blocks retained by `MCScanX_h`](validation/v11/README.md). The results below cover the classic engine.
+
 **Already using MCScanX?** Replace `MCScanX` with `mcscanx-rs` and keep your files, prefix and classic options. The [filtering, chaining and scoring rules](USAGE.md#what-stays-the-same) are the same. Output files matched the C++ reference **byte for byte** in [all 32 comparisons on four public examples](BENCHMARKS.md#compatibility), including HTML and tandem files in full mode.
 
 | Dataset (11 assemblies each) | MCScanX (C++) | MCScanX-rs | Speedup |

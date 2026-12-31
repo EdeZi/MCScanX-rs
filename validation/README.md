@@ -1,5 +1,7 @@
 # Differential validation
 
+For the 1.1 companion programs, see [homology, duplicate classes and GENESPACE](v11/README.md).
+
 Compare MCScanX-rs with two pinned versions of the original C++ engine, and check Rust output across thread counts and repeated runs. This protocol tests selected behavior; it cannot establish compatibility with every input or with the whole MCScanX toolkit.
 
 ## Large datasets

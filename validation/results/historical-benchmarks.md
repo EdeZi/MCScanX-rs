@@ -3,11 +3,11 @@
 This archived section predates the candidate-order correction. The D3 C++ job has now completed: see [its final observation](cluster-12973674.md). For corrected-engine measurements, use [D1/D2 validation](cluster-12995787.md).
 
 
-The original benchmark compared MCScanX-rs with the cluster's `MCScanX/2` installation (CIRAD HPC, Intel Xeon node, `32` CPU / `32 GB` allocation) on three real *Saccharinae* datasets of increasing ploidy and scale. The original measurements, table and figures are retained unchanged; see [`benchmarks/run_benchmarks.slurm`](../../benchmarks/run_benchmarks.slurm) and [`benchmarks/results/benchmark_summary.tsv`](../../benchmarks/results/benchmark_summary.tsv).
+The original benchmark compared MCScanX-rs with the cluster's `MCScanX/2` installation (CIRAD HPC, Intel Xeon node, `32` CPU / `32 GB` allocation) on three real *Saccharinae* datasets of increasing ploidy and scale. The original measurements, table and figures are retained unchanged; see [`archive/v0.1.0/run_benchmarks.slurm`](../archive/v0.1.0/run_benchmarks.slurm) and [`archive/v0.1.0/results/benchmark_summary.tsv`](../archive/v0.1.0/results/benchmark_summary.tsv).
 
 **Read the table and figure as a frozen historical record.** In D3, “still running”, “running” and `> 21.7 h` describe the observation recorded when the benchmark was prepared, not the current state of Slurm job `12973674`. No completed C++ D3 result is provided. The `> 2 160×` and `> 2 120×` values are elapsed-time lower bounds from that observation; D3 output agreement and final peak memory are unverified. Percentages in the table compare totals, not block-by-block identity. The figure inherits these limitations.
 
-![MCScanX-rs vs MCScanX benchmark](../../benchmarks/benchmark_comparison.svg)
+![MCScanX-rs vs MCScanX benchmark](../archive/v0.1.0/benchmark_comparison.svg)
 
 ### Original runtime, memory and count table
 

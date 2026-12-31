@@ -35,6 +35,15 @@ print(sessionInfo())
 params <- init_genespace(wd = wd, genomeIDs = codes, path2mcscanx = bin, nCores = cores,
                          ploidy = 1L, dotplots = "never", useHOGs = FALSE,
                          orthofinderInBlk = FALSE)
-result <- run_genespace(gsParam = params)
+result <- tryCatch(run_genespace(gsParam = params), error = function(err) {
+  # GENESPACE's parallel pangene step can obscure a failed orthologue parse.
+  files <- list.files(wd, pattern = "__v__.*[.]tsv$", recursive = TRUE, full.names = TRUE)
+  for (f in files) {
+    tryCatch(GENESPACE:::parse_orthologues(f), error = function(e) {
+      message(basename(f), " failed to parse: ", conditionMessage(e))
+    })
+  }
+  stop(err)
+})
 stopifnot(is.list(result), length(result) > 0)
 saveRDS(result, file.path(wd, "finished.rds"))

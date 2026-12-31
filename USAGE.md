@@ -67,7 +67,58 @@ MCScanX-rs implements the MCScanX rules for filtering matches, chaining gene pai
 
 **What was verified?** We compared complete files, including block order, scores and E-values. The [public comparisons](BENCHMARKS.md#compatibility) cover two C++ revisions, both output modes and one or four Rust threads. The [two large datasets](BENCHMARKS.md#large-datasets) were checked in pairwise mode. For older MCScanX analyses, check the [E-value and tie-order settings](#options). Compatibility depends on the input and compiler. For example, Rust rejects some malformed records, and it escapes special characters in HTML labels.
 
-**What is included?** The archives contain `mcscanx-rs` and the optional `mcscanx-gff3` converter. The [original toolkit](https://github.com/wyp1125/MCScanX) supplies the separate `MCScanX_h` program for homology files, `duplicate_gene_classifier` and the Java plotters.
+## Companion programs in 1.1 development
+
+Build this branch with `cargo build --release --locked --bins`. The two companion programs are absent from the [1.0.1 downloads](#prebuilt-binaries). The Java plotters remain part of the [original toolkit](https://github.com/wyp1125/MCScanX).
+
+### Homology tables
+
+```bash
+./target/release/mcscanx-h-rs genomes -a -c 2
+./target/release/mcscanx-h-rs --bed genes.bed.gz --homology pairs.tsv.gz --out results/pairs -a -c 2 --tsv
+```
+
+With a prefix, supply `genomes.gff` and `genomes.homology`. The homology file is a headerless, tab-separated list of two gene IDs. A third column supplies a score. The optional score selects one value per unordered pair, including reciprocal hits. It does not replace the chaining reward `-k`.
+
+| Option | Selection |
+| --- | --- |
+| `-c 0` (default) | Ignore the score. Two columns suffice. |
+| `-c 1` | Keep the lowest finite score, e.g. an E-value. |
+| `-c 2` | Keep the highest finite score, e.g. a bit score. |
+
+The default is **between species** (`-b 2`), as in the pinned executable. Use `-b 0` to include within-species pairs. Species codes are the first two bytes of each chromosome name. This mode skips BLAST window collapse. It records `-w` in the header for compatibility. The optional anchor TSV ends in `homology_score`. The species summary groups both counts in chromosome order.
+
+**Significance differs from upstream `MCScanX_h`.** Rust initializes both positions used by the block E-value calculation. This can change which blocks pass the threshold. [See the control and the Linux results](validation/v11/README.md). To reproduce an older analysis, retain its exact binary, inputs and outputs.
+
+For GENESPACE on Linux, put a launcher named `MCScanX_h` in a new directory and pass that directory as `path2mcscanx` to `init_genespace()`. GENESPACE runs comparisons concurrently. Start with one Rust thread per process.
+
+```bash
+mkdir gs-bin
+cat > gs-bin/MCScanX_h <<'EOF'
+#!/bin/sh
+exec "$(dirname "$0")/../target/release/mcscanx-h-rs" -t 1 "$@"
+EOF
+chmod +x gs-bin/MCScanX_h
+```
+
+### Duplicated genes
+
+```bash
+./target/release/duplicate_gene_classifier-rs single
+./target/release/duplicate_gene_classifier-rs --gff3 genes.gff3.gz --blast self.blast.gz --out results/single -n 10
+```
+
+Use one genome and a protein self-search (`single.gff` and `single.blast`). The output `single.gene_type` lists each gene once in chromosome and position order, followed by its code. Higher codes take priority.
+
+| Code | Class | Evidence |
+| ---: | --- | --- |
+| 0 | Singleton | No retained non-self hit |
+| 1 | Dispersed | At least one such hit |
+| 2 | Proximal | Same chromosome and rank distance strictly below `-n` (default 10) |
+| 3 | Tandem | Proximal and adjacent |
+| 4 | WGD or segmental | Anchor in a retained block |
+
+These are operational categories. Code 4 alone cannot establish that whole-genome duplication occurred. A distance of exactly 10 is outside the default proximal window. As in the original classifier, `-n 1` also disables tandem classification.
 
 ## Input files
 
@@ -91,6 +142,8 @@ aa01	bb01	95	300	10	0	1	300	1	300	1e-50	500
 Keep IDs free of whitespace and `&`. Supply nonnegative 32-bit positions, one record per line and no embedded blank lines. Full mode uses chromosome names as file names. On a case-insensitive filesystem, names such as `AA1` and `aa1` would produce the same HTML filename. Use distinct names or pass `--no-html` to avoid a conflict. Invalid numeric fields and malformed records can cause an error with the file and line number. Check ID overlap and the species prefixes if the run finds no blocks.
 
 ## Explicit inputs and output prefix
+
+Long options with a value accept either `--threads 4` or `--threads=4`. Chromosome names are checked for unsafe path components when writing HTML. Use `-a` or `--no-html` for names containing a slash.
 
 Choose either a classic positional prefix or three paths. The two forms use the same collinearity engine. The following example runs directly from a checkout.
 

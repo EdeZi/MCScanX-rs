@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 — in development
+
+- Add [homology tables and duplicate gene classification](USAGE.md#companion-programs-in-11-development) with separate commands and opt-in compatibility names in test archives.
+- Document and [test the significance calculation](validation/v11/README.md) against both the original homology reader and an initialized C++ control.
+- Accept `--option=value` for long options that take a value. Allow chromosome names containing path separators when no HTML is written.
+
 ## 1.0.1 — 2026-12-31
 
 - Match the C++ `.tandem` row order when one gene ID extends another with punctuation, as in `a` and `a!`. The pairs themselves are unchanged.
