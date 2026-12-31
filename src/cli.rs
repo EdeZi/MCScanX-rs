@@ -131,16 +131,17 @@ pub fn parse_for(
             continue;
         }
         if arg.starts_with("--") && arg != "--" {
-            let (option, inline) = match arg.strip_prefix("--threads=") {
-                Some(n) => ("--threads", Some(n.to_owned())),
+            let (option, inline) = match arg.split_once('=') {
+                Some((flag, "")) => return Err(format!("{flag} requires a value")),
+                Some((flag, value)) => (flag, Some(value)),
                 None => (arg.as_str(), None),
             };
             if !seen.insert(option) {
                 return Err(format!("Repeated option {arg}"));
             }
             let mut value = || -> Result<String, String> {
-                if let Some(ref n) = inline {
-                    return Ok(n.clone());
+                if let Some(n) = inline {
+                    return Ok(n.to_owned());
                 }
                 i += 1;
                 argv.get(i)
@@ -155,7 +156,7 @@ pub fn parse_for(
                         return Err("Choose one of --gff, --gff3 or --bed".into());
                     }
                     let name = path.strip_suffix(".gz").unwrap_or(&path);
-                    params.format = match arg.as_str() {
+                    params.format = match option {
                         "--bed" => Format::Bed,
                         "--gff3" => Format::Gff3,
                         _ if name.ends_with(".gff3") => Format::Gff3,
@@ -175,8 +176,10 @@ pub fn parse_for(
                         .filter(|n| *n > 0)
                         .ok_or("--threads requires a positive integer")?;
                 }
-                "--no-html" if program != Program::Classifier => params.no_html = true,
-                "--tsv" if program != Program::Classifier => params.tsv = true,
+                "--no-html" if inline.is_none() && program != Program::Classifier => {
+                    params.no_html = true
+                }
+                "--tsv" if inline.is_none() && program != Program::Classifier => params.tsv = true,
                 _ => return Err(format!("Unknown option '{arg}'.")),
             }
             i += 1;
@@ -280,24 +283,25 @@ pub fn parse_for(
         i += 1;
     }
 
-    params.prefix =
-        match (prefix, annotation, blast, output) {
-            (Some(p), None, None, None) => p,
-            (None, Some(a), Some(b), Some(out)) => {
-                if a == "-" && b == "-" {
-                    return Err("Only one input may use standard input".into());
-                }
-                if out == "-" || out.ends_with(std::path::is_separator) {
-                    return Err("--out requires a file prefix".into());
-                }
-                params.inputs = Some((a, b));
-                out
+    params.prefix = match (prefix, annotation, blast, output) {
+        (Some(p), None, None, None) => p,
+        (None, Some(a), Some(b), Some(out)) => {
+            if a == "-" && b == "-" {
+                return Err("Only one input may use standard input".into());
             }
-            _ => return Err(format!(
+            if out == "-" || out.ends_with(std::path::is_separator) {
+                return Err("--out requires a file prefix".into());
+            }
+            params.inputs = Some((a, b));
+            out
+        }
+        _ => {
+            return Err(format!(
                 "Provide either one classic prefix or --gff/--gff3/--bed FILE {} FILE --out PREFIX",
                 input_flag(program)
-            )),
-        };
+            ))
+        }
+    };
     if params.format != Format::Gff3
         && ["--feature", "--id-attr", "--strip-id-prefix"]
             .iter()

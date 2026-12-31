@@ -99,6 +99,13 @@ fn identifier(attributes: &str, opt: &Selection) -> Result<String, String> {
     Ok(id)
 }
 
+pub fn check_html_name(chrom: &str) -> Result<(), String> {
+    if chrom.contains(['/', '\\']) || cfg!(windows) && chrom.contains(':') {
+        return Err(format!("Unsafe chromosome name for HTML output {chrom:?}"));
+    }
+    Ok(())
+}
+
 fn valid_field(value: &str) -> Result<(), String> {
     if value.is_empty()
         || value == "."
@@ -221,12 +228,6 @@ pub fn read_positions(
             Format::Classic => return Err("Expected GFF3 or BED".into()),
         };
         valid_field(&position.chrom).map_err(context)?;
-        if position.chrom.contains(['/', '\\']) || cfg!(windows) && position.chrom.contains(':') {
-            return Err(context(format!(
-                "Unsafe chromosome name for HTML output {:?}",
-                position.chrom
-            )));
-        }
         emit(position).map_err(context)?;
         count += 1;
     }

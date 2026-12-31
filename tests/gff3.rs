@@ -37,7 +37,7 @@ fn matches_the_classic_position_file_and_output() {
     let c = Case::new();
     c.file("x.gff3", include_str!("../examples/tiny.gff3"));
     c.file("case.blast", include_str!("../examples/tiny.blast"));
-    let out = c.convert(&["x.gff3", "--check-blast", "case.blast"]);
+    let out = c.convert(&["x.gff3", "--feature=gene", "--check-blast=case.blast"]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(
         fs::read(c.0.join("case.gff")).unwrap(),

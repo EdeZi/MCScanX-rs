@@ -31,3 +31,14 @@ with open("summary.tsv") as f:
     if [int(r["control_anchors"]) for r in rows] != [0,12,12]:
         raise SystemExit("Incorrect parsed anchor counts")
 PY
+
+# Also exercise the full-run wrapper on the exact GENESPACE-style six-hit witness.
+export MC_BIN="$root/check" MC_SCRIPT="$scripts/replay.py" MC_CALLS="$root/mock/calls"
+mkdir -p "$MC_CALLS"
+cp "$root/check/six-m25-default/"mcs.{gff,homology} mock/
+bash "$scripts/full-engine.sh" -a -b 2 -c 2 -m 25 -s 5 mock/mcs
+cmp mock/mcs.collinearity "$root/check/six-m25-default/control-1/mcs.collinearity"
+bash "$scripts/full-engine.sh" -a -b 2 -c 2 -m 5 -s 5 mock/mcs
+cmp mock/mcs.collinearity "$root/check/six-m5-default/control-1/mcs.collinearity"
+test ! -e "$MC_CALLS/FAILED"
+Rscript --vanilla -e 'invisible(parse(file=commandArgs(trailingOnly=TRUE)[1]))' "$scripts/full.R"

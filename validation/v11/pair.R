@@ -36,6 +36,7 @@ engines <- c("upstream", "control", "rust1", "rust4")
 stopifnot(file.exists(wrapper))
 set.seed(1000L + task)
 for (i in seq_len(rounds)) {
+  membership <- list()
   for (j in 0:3) {
     engine <- engines[(j + task + i - 1L) %% 4L + 1L]
     stem <- paste(i, engine, sep = "-")
@@ -45,11 +46,21 @@ for (i in seq_len(rounds)) {
     # GENESPACE can silently return NULL after a failed subprocess.
     stopifnot(file.exists(paste0(stem, ".json")))
     if (length(v)) stopifnot(length(names(v)) == length(v), !anyNA(v))
+    # synteny.R tests membership in names(v), ignoring numbering and order.
+    membership[[engine]] <- unique(as.character(names(v)))
     saveRDS(v, file = "parsed.rds", compress = FALSE, version = 2L)
     record <- data.table(round = i, position = j + 1L, engine = engine, hits = nrow(h),
                          anchors = length(v), parsed = unname(tools::md5sum("parsed.rds")))
     print(record)
     fwrite(record, "parsed.tsv", sep = "\t", append = file.exists("parsed.tsv"))
     unlink("parsed.rds")
+  }
+  ctrl <- membership[["control"]]
+  for (engine in engines) {
+    candidate <- membership[[engine]]
+    delta <- data.table(round = i, engine = engine, unique_pairs = length(candidate),
+                        only_engine = sum(!candidate %chin% ctrl),
+                        only_control = sum(!ctrl %chin% candidate))
+    fwrite(delta, "membership.tsv", sep = "\t", append = file.exists("membership.tsv"))
   }
 }

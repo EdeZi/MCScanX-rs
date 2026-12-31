@@ -43,6 +43,9 @@ fn positions(gff_path: &str, params: &Params) -> Result<Positions, String> {
     let mut raw_genes = Positions::default();
     if params.format != crate::annotation::Format::Classic {
         crate::annotation::read_positions(gff_path, params.format, &params.selection, |pos| {
+            if !params.is_pairwise && !params.no_html {
+                crate::annotation::check_html_name(&pos.chrom)?;
+            }
             if raw_genes.contains_key(&pos.id) {
                 return Err(format!(
                     "Repeated ID {:?}. Supply one record per unique BLAST identifier",
@@ -153,7 +156,9 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
     }
 
     // Deduplicate unordered gene pairs, including reciprocal hits.
-    println!("Reading {suffix} file and pre-processing");
+    let label = if homology { "homology" } else { "BLAST" };
+    println!("Reading {label} file and pre-processing");
+    let maximize = homology && params.homology_score == 2;
     let mut blast_reader = reader(&blast_path)?;
     let mut line = String::with_capacity(256);
     let mut blast_map: FxHashMap<u64, f64> = FxHashMap::default();
@@ -230,9 +235,7 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
         blast_map
             .entry(key)
             .and_modify(|cur| {
-                if (homology && params.homology_score == 2 && evalue > *cur)
-                    || (params.homology_score != 2 && evalue < *cur)
-                {
+                if (maximize && evalue > *cur) || (!maximize && evalue < *cur) {
                     *cur = evalue;
                 }
             })
@@ -241,15 +244,15 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
 
     drop(name_to_id);
 
-    println!("Generating {suffix} list");
+    println!("Generating {label} list");
     if params.format != crate::annotation::Format::Classic {
         if matched == 0 {
             return Err(format!(
-                "{blast_path}: no usable ID pairs. Check --feature, --id-attr and {suffix} IDs."
+                "{blast_path}: no usable ID pairs. Check --feature, --id-attr and {label} IDs."
             ));
         }
         if matched != total_blast_records {
-            eprintln!("Warning: {matched}/{total_blast_records} non-self {suffix} rows have both IDs in the annotation.");
+            eprintln!("Warning: {matched}/{total_blast_records} non-self {label} rows have both IDs in the annotation.");
         }
     }
 

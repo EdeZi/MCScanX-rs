@@ -42,8 +42,20 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
     };
     let mut codes = HashSet::new();
     while let Some(arg) = args.next() {
-        let mut value = || args.next().ok_or_else(|| format!("{arg} needs a value"));
-        match arg.as_str() {
+        let (key, mut inline) = match arg.split_once('=') {
+            Some((flag, "")) if flag.starts_with("--") => {
+                return Err(format!("{flag} needs a value"))
+            }
+            Some((flag, value)) if flag.starts_with("--") => (flag, Some(value.to_owned())),
+            _ => (arg.as_str(), None),
+        };
+        let mut value = || {
+            inline
+                .take()
+                .or_else(|| args.next())
+                .ok_or_else(|| format!("{arg} needs a value"))
+        };
+        match key {
             "-o" | "--output" if opt.output.is_empty() => opt.output = value()?,
             "--feature" => opt.selection.feature = value()?,
             "--id-attr" => opt.selection.attribute = value()?,
@@ -154,6 +166,7 @@ fn run() -> Result<(), String> {
     for (prefix, path) in &opt.inputs {
         let n = read_positions(path, Format::Gff3, &opt.selection, |pos| {
             use std::fmt::Write as _;
+            mcscanx_rs::annotation::check_html_name(&pos.chrom)?;
             if table.ids.contains(&pos.id) {
                 return Err(format!(
                     "Repeated ID {:?}. Supply one record per unique BLAST identifier",

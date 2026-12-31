@@ -97,6 +97,7 @@ def summarize(root, rounds):
             rows = records(d / "parsed.tsv")
             if len(rows) != rounds * len(engines):
                 raise ValueError("incomplete replicate count")
+            delta = {(int(x["round"]), x["engine"]): x for x in records(d / "membership.tsv")}
             info = {}
             for row in rows:
                 key = (int(row["round"]), row["engine"])
@@ -106,7 +107,9 @@ def summarize(root, rounds):
                 if (int(row["anchors"]) != result["anchors"] or result["seconds"] <= 0
                         or result["status"] != 0 or result["engine"] != key[1]):
                     raise ValueError(f"inconsistent parse or execution at {key}")
-                info[key] = {**result, **row}
+                if key[1] != "upstream" and any(int(delta[key][k]) for k in ["only_engine","only_control"]):
+                    raise ValueError(f"anchor membership differs at {key}")
+                info[key] = {**result, **row, **delta[key]}
             ref = info[1,"control"]
             if len({x["inputs"] for x in info.values()}) != 1:
                 raise ValueError("inputs changed")
@@ -120,7 +123,10 @@ def summarize(root, rounds):
                 summary[name+"_median_s"] = round(statistics.median(x["seconds"] for x in group), 6)
                 summary[name+"_max_rss_kib"] = max(x["rss_kib"] for x in group)
             up = [info[i,"upstream"] for i in range(1, rounds + 1)]
-            summary.update(control_anchors=ref["anchors"], control_blocks=ref["blocks"],
+            summary.update(control_unique_pairs=ref["unique_pairs"],
+                           max_upstream_only=max(int(x["only_engine"]) for x in up),
+                           max_control_only=max(int(x["only_control"]) for x in up),
+                           control_anchors=ref["anchors"], control_blocks=ref["blocks"],
                            upstream_min_anchors=min(int(x["anchors"]) for x in up),
                            upstream_max_anchors=max(int(x["anchors"]) for x in up),
                            upstream_file_equal=all(x["output"] == ref["output"] for x in up),
@@ -135,6 +141,7 @@ def summarize(root, rounds):
             writer.writeheader()
             writer.writerows(table)
     audit = dict(expected=len(pairs), passed=len(table), failures=errors,
+                 upstream_membership_differences=sum(bool(r["max_upstream_only"] or r["max_control_only"]) for r in table),
                  upstream_file_differences=sum(not r["upstream_file_equal"] for r in table),
                  upstream_parsed_differences=sum(not r["upstream_parse_equal"] for r in table))
     (root / "audit.json").write_text(json.dumps(audit, indent=2) + "\n")
