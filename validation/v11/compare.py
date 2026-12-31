@@ -11,7 +11,6 @@ import sys
 import time
 
 UPSTREAM = "0956cb8f900c152e2be8ba3196829e50ab454b94"
-HERE = Path(__file__).resolve().parent
 
 
 def sha(path):
@@ -121,6 +120,14 @@ def compare(src, out):
             v["matches_control"] = v["files"] == ref["files"] and v["status"] == 0
             if k.startswith(("classes-", "rust-")) and not v["matches_control"]:
                 failures.append(f"{label}: {k} differs from {engines[0]}")
+        if label == "four-species":
+            for variant, v in results.items():
+                col = root / variant / "mcs.collinearity"
+                if col.is_file():
+                    anchors = [l for l in col.read_bytes().splitlines() if not l.startswith(b"#") and l.strip()]
+                    v["anchors"] = len(anchors)
+                    v["anchor_sha256"] = hashlib.sha256(b"\n".join(anchors)).hexdigest()
+                    print(label, variant, v["blocks"], "blocks", len(anchors), "anchors", v["anchor_sha256"])
         if witness:
             relaxed = "-e" in args
             if ref["blocks"] != int(relaxed) or (relaxed and "e_value=0.00015 N=6" not in ref["first"][0]):

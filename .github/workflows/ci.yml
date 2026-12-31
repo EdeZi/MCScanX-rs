@@ -90,6 +90,15 @@ jobs:
             ${{ runner.temp }}/companions/*.json
             ${{ runner.temp }}/companions/six-*/**/mcs.collinearity
             ${{ runner.temp }}/companions/**/stdout.log
+      - name: Exercise the pinned GENESPACE R interface on a miniature panel
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends r-base-core r-cran-data.table
+          root="$RUNNER_TEMP/gs-smoke"
+          mkdir "$root"
+          ln -s "$RUNNER_TEMP/companions" "$root/check"
+          bash validation/v11/fetch.sh "$root"
+          bash validation/v11/smoke.sh "$root"
       - name: Save validation reports and build provenance
         if: always()
         uses: actions/upload-artifact@v4
