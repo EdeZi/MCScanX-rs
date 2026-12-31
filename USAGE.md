@@ -54,6 +54,21 @@ diff -u examples/tiny.expected examples/tiny.collinearity
 
 If an installed command is missing from your shell, check that Cargo's binary directory (usually `$HOME/.cargo/bin`) is on `PATH`. Linux is the platform used for the C++ comparisons.
 
+## What stays the same?
+
+MCScanX-rs implements the MCScanX rules for filtering matches, chaining gene pairs into blocks, scoring gaps and computing block E-values. For the classic workflow, change only the executable name.
+
+| Original | Rust |
+| :--- | :--- |
+| `MCScanX genomes -a` | `mcscanx-rs genomes -a` |
+| `MCScanX genomes -b 2` | `mcscanx-rs genomes -b 2` |
+
+**Why is it faster?** The [C++ engine](https://github.com/wyp1125/MCScanX/blob/0956cb8f900c152e2be8ba3196829e50ab454b94/read_data.cc#L254-L282) scans the match list for each eligible chromosome or scaffold pair. The [Rust reader](src/io.rs) groups the matches once, so each pair can go straight to its own list. This helps even with one thread. With multiple threads, [independent pairs run in parallel](src/dagchainer.rs) and the results are put back in the original order before writing. See [why the gain varies by dataset](validation/large/structure.md).
+
+**What was verified?** We compared complete files, including block order, scores and E-values. The [public comparisons](BENCHMARKS.md#compatibility) cover two C++ revisions, both output modes and one or four Rust threads. The [two large datasets](BENCHMARKS.md#large-datasets) were checked in pairwise mode. For older MCScanX analyses, check the [E-value and tie-order settings](#options). Compatibility depends on the input and compiler. For example, Rust rejects some malformed records, and it escapes special characters in HTML labels.
+
+**What is included?** The archives contain `mcscanx-rs` and the optional `mcscanx-gff3` converter. The [original toolkit](https://github.com/wyp1125/MCScanX) supplies the separate `MCScanX_h` program for homology files, `duplicate_gene_classifier` and the Java plotters.
+
 ## Input files
 
 In classic mode, use the same prefix for both tab-separated files. Do not include an extension on the command line. The [example positions](examples/tiny.gff) and [example hits](examples/tiny.blast) can be inspected directly.
@@ -173,6 +188,29 @@ Add `--tsv` to any run for an additional `PREFIX.tsv`. Each row is an anchor occ
 ```r
 anchors <- read.delim("results/demo.tsv", quote = "", comment.char = "", na.strings = character())
 ```
+
+## Plot the example
+
+For interactive plots, [SynVisio](https://synvisio.github.io/) reads the standard `.collinearity` file and the matching four-column MCScanX position table. If you started from GFF3, use [`mcscanx-gff3`](#gff3-conversion) with the same feature and ID options to make that table.
+
+For local PNGs, use [`dot_plotter` and `dual_synteny_plotter`](https://github.com/wyp1125/MCScanX/tree/0956cb8f900c152e2be8ba3196829e50ab454b94/downstream_analyses) from the original MCScanX repository. Only these optional plots require a Java development kit. We tested both tools with JDK 21 and the output of the 1.0.0 Windows binary.
+
+Run the [tiny example](README.md#install-and-try-it) first. From the extracted archive directory, use Bash with Git and a JDK on PATH. The following commands fetch the tested upstream revision and create a control file for chromosomes `aa1` and `bb1`.
+
+```bash
+git clone https://github.com/wyp1125/MCScanX.git MCScanX-plotters
+git -C MCScanX-plotters checkout --detach 0956cb8f900c152e2be8ba3196829e50ab454b94
+src=MCScanX-plotters/downstream_analyses
+mkdir -p plot-classes
+javac -d plot-classes "$src/dot_plotter.java" "$src/dual_synteny_plotter.java"
+printf '800\n800\naa1\nbb1\n' > tiny.ctl
+for plot in dot_plotter dual_synteny_plotter; do
+  java -Djava.awt.headless=true -cp plot-classes "$plot" \
+    -g examples/tiny.gff -s examples/tiny.collinearity -c tiny.ctl -o "$plot.png"
+done
+```
+
+The two images are `dot_plotter.png` and `dual_synteny_plotter.png`. For your own data, change the input paths and the last two lines of the control file. Each line lists the chromosome names for one axis or side, separated by commas without spaces.
 
 ## Choosing a thread count
 
