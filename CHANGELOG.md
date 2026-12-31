@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 — 2026-12-31
 
 - Match the C++ `.tandem` row order when one gene ID extends another with punctuation, as in `a` and `a!`. The pairs themselves are unchanged.
 - Report a filename conflict if two chromosomes would write to the same HTML page, for example `AA1` and `aa1` on a case-insensitive filesystem. Use distinct names or `--no-html`.
@@ -9,7 +9,7 @@ Both changes affect optional outputs only. The collinearity engine is unchanged.
 
 ## 1.0.0 — 2026-12-31
 
-[Stable release](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.0) of the MCScanX collinearity engine in Rust.
+[Version 1.0.0](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.0) of the MCScanX collinearity engine in Rust.
 
 - Keep classic MCScanX options and output formats, with optional GFF3, BED and gzip inputs and tabular anchor output.
 - Verify identical files in [32 comparisons on four public examples](BENCHMARKS.md#compatibility), including HTML and tandem output in full mode. Check [64 additional full-mode comparisons](validation/README.md#full-output-with-classic-options) with synthetic data.

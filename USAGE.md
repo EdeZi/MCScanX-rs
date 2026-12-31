@@ -6,26 +6,26 @@
 
 ### Prebuilt binaries
 
-[**MCScanX-rs 1.0.0**](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.0) includes both executables and a small example. For a previous analysis, download the matching version from the [release history](https://github.com/EdeZi/MCScanX-rs/releases).
+[**MCScanX-rs 1.0.1**](https://github.com/EdeZi/MCScanX-rs/releases/tag/v1.0.1) includes both executables and a small example. For a previous analysis, download the matching version from the [release history](https://github.com/EdeZi/MCScanX-rs/releases).
 
-Choose the archive matching the **machine that will run the analysis**. Linux servers commonly report `x86_64` or `aarch64` with `uname -m`. On macOS, `arm64` means Apple Silicon. Download [SHA256SUMS.txt](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0/SHA256SUMS.txt) to check your archive.
+Choose the archive matching the **machine that will run the analysis**. Linux servers commonly report `x86_64` or `aarch64` with `uname -m`. On macOS, `arm64` means Apple Silicon. Download [SHA256SUMS.txt](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1/SHA256SUMS.txt) to check your archive.
 
 | Platform | Download |
 | --- | --- |
-| Linux | [x86-64](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0/MCScanX-rs-1.0.0-linux-x86_64.tar.gz) · [ARM64](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0/MCScanX-rs-1.0.0-linux-aarch64.tar.gz) |
-| macOS | [Apple Silicon](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0/MCScanX-rs-1.0.0-macos-aarch64.tar.gz) · [Intel](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0/MCScanX-rs-1.0.0-macos-x86_64.tar.gz) |
-| Windows | [x86-64 ZIP](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0/MCScanX-rs-1.0.0-windows-x86_64.zip) |
+| Linux | [x86-64](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1/MCScanX-rs-1.0.1-linux-x86_64.tar.gz) · [ARM64](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1/MCScanX-rs-1.0.1-linux-aarch64.tar.gz) |
+| macOS | [Apple Silicon](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1/MCScanX-rs-1.0.1-macos-aarch64.tar.gz) · [Intel](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1/MCScanX-rs-1.0.1-macos-x86_64.tar.gz) |
+| Windows | [x86-64 ZIP](https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1/MCScanX-rs-1.0.1-windows-x86_64.zip) |
 
 For Linux x86-64, run the following in a fresh directory.
 
 ```bash
-url=https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.0
-archive=MCScanX-rs-1.0.0-linux-x86_64.tar.gz
+url=https://github.com/EdeZi/MCScanX-rs/releases/download/v1.0.1
+archive=MCScanX-rs-1.0.1-linux-x86_64.tar.gz
 curl -fLO "$url/$archive"
 curl -fLO "$url/SHA256SUMS.txt"
 grep -F "  $archive" SHA256SUMS.txt | sha256sum --check -
 tar -xzf "$archive"
-cd MCScanX-rs-1.0.0-linux-x86_64
+cd MCScanX-rs-1.0.1-linux-x86_64
 ./bin/mcscanx-rs examples/tiny -a
 diff -u examples/tiny.expected examples/tiny.collinearity
 export PATH="$PWD/bin:$PATH"
@@ -35,14 +35,14 @@ On macOS, compare `shasum -a 256 ARCHIVE` with the checksum file. For Windows, u
 
 ### Build from source
 
-To install version 1.0.0 from its Git tag, use Cargo.
+To install version 1.0.1 from its Git tag, use Cargo.
 
 ```bash
-cargo install --git https://github.com/EdeZi/MCScanX-rs.git --tag v1.0.0 --locked
+cargo install --git https://github.com/EdeZi/MCScanX-rs.git --tag v1.0.1 --locked
 mcscanx-rs --version
 ```
 
-The main branch includes [unreleased changes](CHANGELOG.md#unreleased). To install a specific commit, replace `--tag v1.0.0` with `--rev COMMIT` and supply the full Git commit. For offline builds from a checkout, first populate the Cargo cache on a networked machine with the same shared Cargo home. The gzip decoder uses the pure Rust backend of flate2.
+To install a specific commit, replace `--tag v1.0.1` with `--rev COMMIT` and supply the full Git commit. For offline builds from a checkout, first populate the Cargo cache on a networked machine with the same shared Cargo home. The gzip decoder uses the pure Rust backend of flate2.
 
 ```bash
 cargo fetch --locked  # once with network access
@@ -69,11 +69,6 @@ MCScanX-rs implements the MCScanX rules for filtering matches, chaining gene pai
 
 **What is included?** The archives contain `mcscanx-rs` and the optional `mcscanx-gff3` converter. The [original toolkit](https://github.com/wyp1125/MCScanX) supplies the separate `MCScanX_h` program for homology files, `duplicate_gene_classifier` and the Java plotters.
 
-**Optional files in 1.0.0.** Two [known differences](CHANGELOG.md#unreleased) leave `.collinearity` unchanged.
-
-- On a case-insensitive filesystem, chromosome names such as `AA1` and `aa1` write to the same HTML page. Use names that differ by more than case, or pass `--no-html`.
-- If one gene ID extends another with punctuation that sorts before `&` (such as `a` and `a!`), the same tandem pairs can appear in a different row order from C++.
-
 ## Input files
 
 In classic mode, use the same prefix for both tab-separated files. Do not include an extension on the command line. The [example positions](examples/tiny.gff) and [example hits](examples/tiny.blast) can be inspected directly.
@@ -93,7 +88,7 @@ bb1	bb01	1000	1700
 aa01	bb01	95	300	10	0	1	300	1	300	1e-50	500
 ```
 
-Keep IDs free of whitespace and `&`. Supply nonnegative 32-bit positions, one record per line and no embedded blank lines. Full mode uses chromosome names as file names. Invalid numeric fields and malformed records can cause an error with the file and line number. Check ID overlap and the species prefixes if the run finds no blocks.
+Keep IDs free of whitespace and `&`. Supply nonnegative 32-bit positions, one record per line and no embedded blank lines. Full mode uses chromosome names as file names. On a case-insensitive filesystem, names such as `AA1` and `aa1` would produce the same HTML filename. Use distinct names or pass `--no-html` to avoid a conflict. Invalid numeric fields and malformed records can cause an error with the file and line number. Check ID overlap and the species prefixes if the run finds no blocks.
 
 ## Explicit inputs and output prefix
 

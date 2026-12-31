@@ -2,7 +2,7 @@
 
 MCScanX-rs finds blocks of genes whose order is conserved within or between genomes. It implements the [MCScanX](https://github.com/wyp1125/MCScanX) engine in Rust for **faster synteny and collinearity detection**. It can save hours on large comparisons, especially between polyploid genomes.
 
-[**Download 1.0.0**](USAGE.md#prebuilt-binaries) · [User guide](USAGE.md) · [Input formats](USAGE.md#explicit-inputs-and-output-prefix) · [Benchmarks](BENCHMARKS.md) · [Citation](#citation)
+[**Download 1.0.1**](USAGE.md#prebuilt-binaries) · [User guide](USAGE.md) · [Input formats](USAGE.md#explicit-inputs-and-output-prefix) · [Benchmarks](BENCHMARKS.md) · [Citation](#citation)
 
 **Already using MCScanX?** Replace `MCScanX` with `mcscanx-rs` and keep your files, prefix and classic options. The [filtering, chaining and scoring rules](USAGE.md#what-stays-the-same) are the same. Output files matched the C++ reference **byte for byte** in [all 32 comparisons on four public examples](BENCHMARKS.md#compatibility), including HTML and tandem files in full mode.
 
@@ -11,7 +11,7 @@ MCScanX-rs finds blocks of genes whose order is conserved within or between geno
 | Sugarcane and relatives | 9 h 37 min 19 s | 1 min 08 s | **510.75×** |
 | Wheat | 1 h 06 min 46 s | 1 min 04 s | **62.74×** |
 
-Medians of four paired runs per dataset on **one CPU** with precomputed similarity hits. All eight pairs produced byte-identical `.collinearity` files. [Figures, timings and data availability](BENCHMARKS.md#large-datasets).
+Medians of four paired runs per dataset with MCScanX-rs 1.0.0 on **one CPU** with precomputed similarity hits. All eight pairs produced byte-identical `.collinearity` files. [Figures, timings and data availability](BENCHMARKS.md#large-datasets).
 
 **Why is it faster?** The [C++ engine](https://github.com/wyp1125/MCScanX/blob/0956cb8f900c152e2be8ba3196829e50ab454b94/read_data.cc#L254-L282) scans the full match list for each eligible chromosome or scaffold pair. MCScanX-rs [groups matches by pair](validation/large/structure.md) once, avoiding repeated scans even on a single thread. It can also process independent pairs in parallel while preserving MCScanX’s output order.
 
