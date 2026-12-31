@@ -237,6 +237,7 @@ pub fn run_msa(prefix: &str, dataset: &Dataset, segs: &[SegFeat]) -> Result<(), 
     }
 
     if let Some(mut w) = cur_writer.take() {
+        // Preserve the original MCScanX trailer for byte-compatible HTML files.
         writeln!(w, "<html><table>").map_err(|e| e.to_string())?;
         w.flush().map_err(|e| e.to_string())?;
     }

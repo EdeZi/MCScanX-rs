@@ -13,7 +13,9 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ("mcscanx-rs", "mcscanx-gff3")
+TOOLS = ("mcscanx-rs", "mcscanx-gff3", "mcscanx-h-rs", "duplicate_gene_classifier-rs")
+ALIASES = {"MCScanX": "mcscanx-rs", "MCScanX_h": "mcscanx-h-rs",
+           "duplicate_gene_classifier": "duplicate_gene_classifier-rs"}
 TARGETS = {
     "linux-x86_64": "x86_64-unknown-linux-musl",
     "linux-aarch64": "aarch64-unknown-linux-musl",
@@ -55,6 +57,20 @@ def smoke(root, version, suffix):
     expected = prefix.with_suffix(".expected").read_bytes()
     execute("mcscanx-rs", "examples/tiny", "-a", "-t", "1")
     require(prefix.with_suffix(".collinearity").read_bytes() == expected, "Classic example differs")
+    for alias, tool in ALIASES.items():
+        binary = root / "compat" / (alias + suffix)
+        require(binary.read_bytes() == (root / "bin" / (tool + suffix)).read_bytes(), alias)
+        require("prefix_fn" in run(binary, "-h", cwd=root).splitlines()[0], alias)
+    rows = [line.split("\t") for line in prefix.with_suffix(".blast").read_text().splitlines()]
+    (root / "pairs.homology").write_text("".join(f"{r[0]}\t{r[1]}\t{r[10]}\n" for r in rows))
+    execute("mcscanx-h-rs", "--gff", "examples/tiny.gff", "--homology", "pairs.homology",
+            "--out", "hom", "-a", "-c", "1")
+    require((root / "hom.collinearity").read_bytes() == expected, "Homology example differs")
+    (root / "single.gff").write_text(prefix.with_suffix(".gff").read_text().replace("bb1\t", "aa2\t"))
+    execute("duplicate_gene_classifier-rs", "--gff", "single.gff", "--blast", "examples/tiny.blast",
+            "--out", "single")
+    classes = (root / "single.gene_type").read_text().splitlines()
+    require(len(classes) == 24 and all(s.endswith("\t4") for s in classes), "Classification differs")
     for ext in (".gff3", ".blast"):
         (root / ("in" + ext + ".gz")).write_bytes(gzip.compress(prefix.with_suffix(ext).read_bytes()))
     execute("mcscanx-gff3", "in.gff3.gz", "--check-blast", "in.blast.gz", "-o", "converted.gff")
@@ -82,6 +98,9 @@ def package(label, output):
         (stage / "bin").mkdir(parents=True)
         for tool in TOOLS:
             shutil.copy2(build / (tool + exe), stage / "bin")
+        (stage / "compat").mkdir()
+        for alias, tool in ALIASES.items():
+            shutil.copy2(build / (tool + exe), stage / "compat" / (alias + exe))
         shutil.copytree(ROOT / "examples", stage / "examples",
                         ignore=shutil.ignore_patterns("*.collinearity", "*.html", "*.tandem", "*.tsv"))
         for file in ("LICENSE", "CITATION.cff", "LICENSES/MCScanX.txt"):
@@ -95,7 +114,7 @@ def package(label, output):
             f"MCScanX-rs {version} for {label}\n\n"
             f"From this directory, run\n\n    {cmd} examples/tiny -a\n\n"
             "Expect one forward block of 12 anchors in examples/tiny.collinearity.\n"
-            "Compare with examples/tiny.expected. Both programs are in bin/.\n\n"
+            "Compare with examples/tiny.expected. Programs are in bin/. Upstream names are in compat/.\n\n"
             f"Usage       {url}USAGE.md\nBenchmarks  {url}BENCHMARKS.md\n"
             f"Source      https://github.com/EdeZi/MCScanX-rs/tree/{sha}\n"
             "Cite the software version and Wang et al. (2012), doi:10.1093/nar/gkr1293.\n",

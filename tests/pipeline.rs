@@ -326,3 +326,84 @@ fn short_numeric_identifiers_preserve_the_complete_classic_output() {
         fs::remove_file(case.0.join("panel.collinearity")).unwrap();
     }
 }
+
+const HOMOLOGY: &str = env!("CARGO_BIN_EXE_mcscanx-h-rs");
+const CLASSIFIER: &str = env!("CARGO_BIN_EXE_duplicate_gene_classifier-rs");
+
+impl Case {
+    fn tool(&self, tool: &str, args: &[&str], success: bool) -> String {
+        let out = Command::new(tool).current_dir(&self.0).args(args).output().unwrap();
+        assert_eq!(out.status.success(), success, "{args:?} {out:?}");
+        String::from_utf8(out.stdout).unwrap()
+    }
+}
+
+#[test]
+fn homology_uses_positions_and_genespace_options() {
+    let c = Case::new();
+    assert!(c.tool(HOMOLOGY,&["-h"],true).lines().next().unwrap().contains("prefix_fn"));
+    let mut genes = String::new();
+    let mut hits = String::new();
+    for i in 1..=6 {
+        genes.push_str(&format!("aa1\t0_{i}\t{i}\t{i}\nbb1\t1_{i}xxxx\t{i}\t{i}\n"));
+        hits.push_str(&format!("0_{i}\t1_{i}xxxx\t100\n"));
+    }
+    c.put("mcs.gff",genes);
+    c.put("mcs.homology",hits);
+    for m in ["5","25"] {
+        c.tool(HOMOLOGY,&["-a","-b","2","-c","2","-m",m,"-s","5","mcs"],true);
+        assert!(!String::from_utf8(c.read("mcs.collinearity")).unwrap().contains("## Alignment"));
+        c.tool(HOMOLOGY,&["-a","-c2","-m",m,"-e1","mcs"],true);
+        assert!(String::from_utf8(c.read("mcs.collinearity")).unwrap().contains("score=300.0 e_value=0.00015 N=6"));
+    }
+}
+
+#[test]
+fn reciprocal_scores_compressed_inputs_and_protection() {
+    let c = Case::new();
+    c.put("a.gff3.gz",gzip(GFF3.as_bytes()));
+    let pairs = (1..=12).map(|i|format!("aa{i:02}\tbb{i:02}\t100\nbb{i:02}\taa{i:02}\t20\n")).collect::<String>();
+    c.put("b.gz",gzip(pairs.as_bytes()));
+    for (mode,score) in [("-c0","0"),("-c1","2e+01"),("-c2","1e+02")] {
+        let path = format!("case{mode}");
+        let args = ["--gff3","a.gff3.gz","--homology","b.gz","--out",&path,"--tsv","--threads=2",mode,"-a"];
+        let log = c.tool(HOMOLOGY,&args,true);
+        assert!(log.contains("aa&bb\t12\t12\t100"));
+        let tsv=String::from_utf8(c.read(&format!("{path}.tsv"))).unwrap();
+        assert!(tsv.lines().next().unwrap().ends_with("homology_score"));
+        assert_eq!(tsv.lines().skip(1).filter(|s|s.ends_with(&format!("\t{score}"))).count(),12);
+        c.tool(HOMOLOGY,&args,false);
+    }
+    c.put("p.gff",GFF);
+    c.put("p.homology","aa01\tbb01\n");
+    c.tool(HOMOLOGY,&["p","-a"],true);
+    for option in ["-c2","-c3","-n5","--legacy-evalue","--blast"] {
+        c.tool(HOMOLOGY,&["p",option],false);
+    }
+    c.fail(&["-c2","p"]);
+    c.fail(&["-t2","--threads=2","p"]);
+}
+
+#[test]
+fn classifier_priority_and_strict_distance_cutoff() {
+    let c = Case::new();
+    let mut genes = GFF.replace("bb1\t","aa2\t");
+    for i in 1..=15 {genes.push_str(&format!("aa3\tz{i}\t{i}\t{i}\n"));}
+    let mut hits = HITS.to_string();
+    for (a,b) in [("z1","z2"),("z2","z4"),("z5","z15"),("aa01","aa02")] {
+        hits.push_str(&format!("{a}\t{b}\t95\t300\t10\t0\t1\t300\t1\t300\t1e-50\t500\n"));
+    }
+    c.put("one.gff",genes);
+    c.put("one.blast.gz",gzip(hits.as_bytes()));
+    c.tool(CLASSIFIER,&["one","-t1"],true);
+    let output=String::from_utf8(c.read("one.gene_type")).unwrap();
+    assert_eq!(output.lines().filter(|l|l.ends_with("\t4")).count(),24);
+    assert!(output.contains("z1\t3\nz2\t3\nz3\t0\nz4\t2\nz5\t1\n"));
+    assert!(!c.0.join("one.collinearity").exists());
+    c.tool(CLASSIFIER,&["-n1","one"],true);
+    assert!(String::from_utf8(c.read("one.gene_type")).unwrap().contains("z1\t1\nz2\t1\n"));
+    c.tool(CLASSIFIER,&["--gff","one.gff","--blast","one.blast.gz","--out","one"],false);
+    for option in ["-n-1","-c2","-b1","--tsv","-a","--no-html"] {
+        c.tool(CLASSIFIER,&["one",option],false);
+    }
+}

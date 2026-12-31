@@ -85,9 +85,29 @@ impl BuildHasher for FxBuildHasher {
 
 pub type FxHashMap<K, V> = HashMap<K, V, FxBuildHasher>;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Program {
+    Classic,
+    Homology,
+    Classifier,
+}
+
+impl Program {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Classic => "mcscanx-rs",
+            Self::Homology => "mcscanx-h-rs",
+            Self::Classifier => "duplicate_gene_classifier-rs",
+        }
+    }
+}
+
 /// MCScanX-compatible execution parameters.
 #[derive(Debug, Clone)]
 pub struct Params {
+    pub program: Program,
+    pub homology_score: u8,
+    pub proximal: u32,
     /// Output prefix, also used to locate classic inputs unless paths are explicit.
     pub prefix: String,
     pub inputs: Option<(String, String)>,
@@ -118,6 +138,9 @@ impl Default for Params {
         let match_score = 50;
         let match_size = 5;
         Self {
+            program: Program::Classic,
+            homology_score: 0,
+            proximal: 10,
             prefix: String::new(),
             inputs: None,
             format: Default::default(),
@@ -155,7 +178,7 @@ pub struct BlastMatch {
     pub pair_id: u32,
     pub gene1_id: u32,
     pub gene2_id: u32,
-    pub score: f64, // BLAST e-value
+    pub score: f64, // BLAST E-value or homology score
 }
 
 /// Active chromosome pair bucket ready for DAGchainer.

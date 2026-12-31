@@ -7,7 +7,7 @@ import tarfile
 import tomllib
 import zipfile
 
-from build import TARGETS, TOOLS, ROOT, require, run
+from build import ALIASES, TARGETS, TOOLS, ROOT, require, run
 
 
 def verify(dist):
@@ -35,9 +35,11 @@ def verify(dist):
                 suffix = ""
                 for tool in TOOLS:
                     require(archive.getmember(f"{root}/bin/{tool}").mode & 0o111, "Missing execute bit")
+                for alias in ALIASES:
+                    require(archive.getmember(f"{root}/compat/{alias}").mode & 0o111, "Missing execute bit")
         require(build.decode().splitlines()[:2] == [commit, target], f"Wrong build in {filename}")
         for item in ["README.txt", "LICENSE", "LICENSES/MCScanX.txt", "CITATION.cff", "examples/tiny.expected",
-                     *[f"bin/{tool}{suffix}" for tool in TOOLS]]:
+                     *[f"bin/{tool}{suffix}" for tool in TOOLS], *[f"compat/{a}{suffix}" for a in ALIASES]]:
             require(f"{root}/{item}" in files, f"Missing {item} from {filename}")
         checksums.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {filename}\n")
     (dist / "SHA256SUMS.txt").write_text("".join(checksums), encoding="ascii")

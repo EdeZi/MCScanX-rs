@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader};
 use crate::types::{BlastMatch, Dataset, FxHashMap, Gene, MolPairBucket, Params};
 
 #[inline]
-fn mol_prefix2(mol: &str) -> &[u8] {
+pub(crate) fn mol_prefix2(mol: &str) -> &[u8] {
     let b = mol.as_bytes();
     if b.len() >= 2 {
         &b[..2]
@@ -105,10 +105,12 @@ fn positions(gff_path: &str, params: &Params) -> Result<Positions, String> {
 
 /// Load gene positions and deduplicate hits before grouping by chromosome pair.
 pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
+    let homology = params.program == crate::types::Program::Homology;
+    let suffix = if homology { "homology" } else { "blast" };
     let (gff_path, blast_path) = params.inputs.clone().unwrap_or_else(|| {
         (
             classic_path(&params.prefix, "gff"),
-            classic_path(&params.prefix, "blast"),
+            classic_path(&params.prefix, suffix),
         )
     });
     let raw_genes = positions(&gff_path, params)?;
@@ -150,8 +152,8 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
         name_to_id.insert(g.name.as_str(), g.gene_id);
     }
 
-    // Read BLAST file (`-outfmt 6` / `-m8`), deduplicating unordered gene pairs with min e-value.
-    println!("Reading BLAST file and pre-processing");
+    // Deduplicate unordered gene pairs, including reciprocal hits.
+    println!("Reading {suffix} file and pre-processing");
     let mut blast_reader = reader(&blast_path)?;
     let mut line = String::with_capacity(256);
     let mut blast_map: FxHashMap<u64, f64> = FxHashMap::default();
@@ -185,13 +187,27 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
                 "{blast_path}:{row}: expected tab-separated query and subject IDs."
             ));
         }
-        let evalue = cols
-            .nth(8)
-            .and_then(|s| s.trim().parse::<f64>().ok())
-            .filter(|value| value.is_finite() && *value >= 0.0)
-            .ok_or_else(|| {
-                format!("{blast_path}:{row}: expected a finite nonnegative E-value in column 11.")
-            })?;
+        let evalue = if homology {
+            if params.homology_score == 0 {
+                0.0
+            } else {
+                cols.next()
+                    .and_then(|s| s.trim().parse::<f64>().ok())
+                    .filter(|value| value.is_finite())
+                    .ok_or_else(|| {
+                        format!("{blast_path}:{row}: expected a finite homology score in column 3.")
+                    })?
+            }
+        } else {
+            cols.nth(8)
+                .and_then(|s| s.trim().parse::<f64>().ok())
+                .filter(|value| value.is_finite() && *value >= 0.0)
+                .ok_or_else(|| {
+                    format!(
+                        "{blast_path}:{row}: expected a finite nonnegative E-value in column 11."
+                    )
+                })?
+        };
         if g1 == g2 {
             continue;
         }
@@ -214,7 +230,9 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
         blast_map
             .entry(key)
             .and_modify(|cur| {
-                if evalue < *cur {
+                if (homology && params.homology_score == 2 && evalue > *cur)
+                    || (params.homology_score != 2 && evalue < *cur)
+                {
                     *cur = evalue;
                 }
             })
@@ -223,15 +241,15 @@ pub fn load_dataset(params: &Params) -> Result<Dataset, String> {
 
     drop(name_to_id);
 
-    println!("Generating BLAST list");
+    println!("Generating {suffix} list");
     if params.format != crate::annotation::Format::Classic {
         if matched == 0 {
             return Err(format!(
-                "{blast_path}: no usable ID pairs. Check --feature, --id-attr and BLAST IDs."
+                "{blast_path}: no usable ID pairs. Check --feature, --id-attr and {suffix} IDs."
             ));
         }
         if matched != total_blast_records {
-            eprintln!("Warning: {matched}/{total_blast_records} non-self BLAST rows have both IDs in the annotation.");
+            eprintln!("Warning: {matched}/{total_blast_records} non-self {suffix} rows have both IDs in the annotation.");
         }
     }
 

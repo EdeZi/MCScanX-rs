@@ -206,7 +206,9 @@ fn print_chains(
 
         if params.stable_ties {
             high.sort_by(|a, b| {
-                b.score.partial_cmp(&a.score).unwrap_or(Ordering::Equal)
+                b.score
+                    .partial_cmp(&a.score)
+                    .unwrap_or(Ordering::Equal)
                     .then_with(|| b.rc.cmp(&a.rc))
             });
         } else {
@@ -323,11 +325,7 @@ fn print_chains(
 }
 
 /// Processes a single chromosome pair (`feed_dag` + `dag_main`).
-fn process_mol_pair(
-    mol_pair_idx: usize,
-    dataset: &Dataset,
-    params: &Params,
-) -> Vec<SegFeat> {
+fn process_mol_pair(mol_pair_idx: usize, dataset: &Dataset, params: &Params) -> Vec<SegFeat> {
     let bucket = &dataset.mol_pairs[mol_pair_idx];
     if (bucket.pids.len() as i32) < params.match_size {
         return Vec::new();
@@ -349,15 +347,20 @@ fn process_mol_pair(
         });
     }
 
-    filter_matches_x(&mut score, params.overlap_window);
-    filter_matches_y(&mut score, params.overlap_window);
+    // MCScanX_h chains the full set of distinct pairs, without window collapse.
+    let max_y = if params.program == crate::types::Program::Homology {
+        score.iter().map(|n| n.y).max().unwrap_or_default()
+    } else {
+        filter_matches_x(&mut score, params.overlap_window);
+        filter_matches_y(&mut score, params.overlap_window);
+        score.last().map(|n| n.y).unwrap_or_default()
+    };
 
     if score.is_empty() {
         return Vec::new();
     }
 
     let is_self = bucket.mol1_id == bucket.mol2_id;
-    let max_y = score[score.len() - 1].y;
     let mut out_segs = Vec::new();
 
     // Forward direction

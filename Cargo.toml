@@ -1,6 +1,6 @@
 [package]
 name = "mcscanx-rs"
-version = "1.0.1"
+version = "1.1.0-dev"
 default-run = "mcscanx-rs"
 edition = "2021"
 authors = ["Louis Grard <louis.grard@cirad.fr>"]
@@ -22,6 +22,14 @@ path = "src/main.rs"
 [[bin]]
 name = "mcscanx-gff3"
 path = "src/bin/mcscanx-gff3.rs"
+
+[[bin]]
+name = "mcscanx-h-rs"
+path = "src/bin/mcscanx-h-rs.rs"
+
+[[bin]]
+name = "duplicate_gene_classifier-rs"
+path = "src/bin/duplicate_gene_classifier-rs.rs"
 
 [dependencies]
 flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }

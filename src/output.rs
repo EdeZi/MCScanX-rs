@@ -162,8 +162,22 @@ pub fn write_collinearity(
 /// Emit the same ordered anchors with their input start positions. Do not
 /// collapse repeated occurrences or infer orientation from individual hits.
 pub fn write_tsv(path: &str, data: &Dataset, segs: &[SegFeat]) -> std::io::Result<()> {
+    write_hits_tsv(path, data, segs, false)
+}
+
+pub(crate) fn write_hits_tsv(
+    path: &str,
+    data: &Dataset,
+    segs: &[SegFeat],
+    homology: bool,
+) -> std::io::Result<()> {
+    let hit_column = if homology {
+        "homology_score"
+    } else {
+        "hit_evalue"
+    };
     let mut out = BufWriter::with_capacity(1 << 20, File::create(path)?);
-    writeln!(out,"block_id\tchr1\tgene1\tpos1\tchr2\tgene2\tpos2\tstrand\tblock_score\tblock_evalue\thit_evalue")?;
+    writeln!(out,"block_id\tchr1\tgene1\tpos1\tchr2\tgene2\tpos2\tstrand\tblock_score\tblock_evalue\t{hit_column}")?;
     for (i, seg) in segs.iter().enumerate() {
         let strand = if seg.same_strand { "+" } else { "-" };
         let block_ev = fmt_c_g(seg.e_value, 2);
