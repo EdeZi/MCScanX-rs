@@ -9,6 +9,8 @@ import sys
 import tempfile
 import time
 
+from cxx_env import engine_env
+
 
 def replay(args):
     out = Path(os.environ["MC_CALLS"])
@@ -23,8 +25,9 @@ def replay(args):
         if arm == "rust":
             cmd.extend(["-t", "1"])
         # Use the same short prefix even when scratch paths exceed C++ buffers.
+        env = engine_env(arm)
         start = time.perf_counter()
-        sp.run([*cmd, *args[:-1], prefix.name], cwd=prefix.parent, check=True)
+        sp.run([*cmd, *args[:-1], prefix.name], cwd=prefix.parent, env=env, check=True)
         seconds = time.perf_counter() - start
         path = prefix.with_suffix(".collinearity")
         digest = hashlib.sha256()

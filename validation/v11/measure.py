@@ -9,6 +9,8 @@ import subprocess as sp
 import sys
 import time
 
+from cxx_env import engine_env
+
 bin_dir = Path(os.environ["MC_BIN"])
 if sys.argv[1:] == ["-h"]:
     os.execv(bin_dir / "rust", ["MCScanX_h", "-h"])
@@ -26,9 +28,10 @@ for ext in [".gff", ".homology"]:
         for chunk in iter(lambda: f.read(1048576), b""):
             inner.update(chunk)
         digest.update(inner.digest())
+env = engine_env(engine)
 with open(stem+".log", "w") as log:
     start = time.perf_counter()
-    result = sp.run(cmd, stdout=log, stderr=sp.STDOUT)
+    result = sp.run(cmd, env=env, stdout=log, stderr=sp.STDOUT)
     seconds = time.perf_counter()-start
 dest = prefix.with_suffix(".collinearity")
 if result.returncode or not dest.is_file():

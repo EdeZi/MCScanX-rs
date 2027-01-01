@@ -5,6 +5,7 @@ root=$(realpath "$1")
 scripts=$(cd "$(dirname "$0")" && pwd)
 mkdir "$root/bin"
 install -m 755 "$scripts/measure.py" "$root/bin/MCScanX_h"
+install -m 644 "$scripts/cxx_env.py" "$root/bin/"
 cd "$root"
 python3 - <<'PY'
 from itertools import combinations

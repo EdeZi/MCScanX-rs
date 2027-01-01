@@ -100,6 +100,7 @@ jobs:
           ln -s "$RUNNER_TEMP/companions" "$root/check"
           bash validation/v11/fetch.sh "$root"
           bash validation/v11/smoke.sh "$root"
+          bash validation/v11/test_resume.sh "$root"
       - name: Prepare isolated Linux environment manager
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[genespace]')
         uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462

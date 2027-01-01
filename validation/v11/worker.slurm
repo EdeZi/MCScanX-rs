@@ -8,6 +8,21 @@ v="$root/repo/validation/v11"
 export LC_ALL=C OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1
 hostname
+# Resolve the exact C++ runtime used for compilation, outside the R/Conda
+# environment. Pass the library path only to the two C++ executables.
+case "$1" in
+    rcheck|pair|full)
+        MC_CXX_LIBDIR=$(
+            module load io-local >&2
+            module load GCC/14.3.0 >&2
+            runtime=$(g++ -print-file-name=libstdc++.so.6)
+            [[ $runtime = /* && -s $runtime ]] || exit 1
+            dirname "$runtime"
+        )
+        export MC_CXX_LIBDIR
+        echo "C++ runtime: $(realpath -e "$MC_CXX_LIBDIR/libstdc++.so.6")"
+        ;;
+esac
 case "$1" in
     check|split|audit)
         module load io-local
@@ -35,7 +50,8 @@ case "$1" in
         python3 -u "$v/compare.py" MCScanX target/release check
         ;;
     rcheck)
-        mkdir Rlib
+        mkdir -p Rlib
+        if [[ -f resumed-from.txt ]]; then python3 "$v/verify_resume.py" "$root"; fi
         if ! Rscript --vanilla -e 'stopifnot(requireNamespace("data.table", quietly=TRUE), packageVersion("data.table") >= "1.14.0")'; then
             # Conda R may point to a compiler that is absent from the module.
             printf 'CC = gcc\nCXX = g++\n' > "$root/Makevars"

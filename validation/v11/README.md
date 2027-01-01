@@ -57,6 +57,18 @@ The audit checks identical input hashes and separates exact output files, the bl
 
 This panel deliberately reuses precomputed hits. It probes the GENESPACE interface under load, omitting OrthoFinder, orthogroup filtering, tandem selection and local refinement. It cannot measure total GENESPACE speed or establish an effect on final pangenes.
 
+### Resume after an R preflight failure
+
+If both `check` and `split` completed and the array has not started, resume from an updated checkout using a **new destination** on the same filesystem.
+
+```bash
+bash validation/v11/submit.sh --resume /scratch/previous-run /scratch/new-run
+```
+
+Keep the previous directory available. The new run links to its `check` and `panel`, verifies source, binary and inventory consistency, and submits only the R preflight, array and audit. The audit requires successful prerequisites and waits for the entire array, including failed tasks. Use the new directory for the optional full run.
+
+On CIRAD, the R module can select an older system `libstdc++` than the one required by GCC 14.3. The worker resolves the compiler's library directory separately and prepends it to the search path only for the C++ child processes. If an engine fails, inspect the matching `smoke/runs/<task>/<round>-<engine>.log` or `runs/<task>/<round>-<engine>.log`.
+
 ## Optional complete GENESPACE run
 
 After a successful panel audit, use matching per-genome `code.gff` and `code.protein.fa` files.
