@@ -2,7 +2,7 @@
 # All bulky work and private inputs stay on the compute nodes.
 set -eo pipefail
 umask 077
-cd "${SLURM_SUBMIT_DIR:?}"
+cd -P "${SLURM_SUBMIT_DIR:?}"
 root=$PWD
 v="$root/repo/validation/v11"
 export LC_ALL=C OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -34,8 +34,14 @@ case "$1" in
         module load r/4.4.1
         export R_LIBS_USER="$root/Rlib" ;;
     full)
-        source "$root/env.sh"
-        conda activate "$root/gs-env"
+        export MAMBA_ROOT_PREFIX="$root/gs-mamba"
+        export CONDA_PKGS_DIRS="$MAMBA_ROOT_PREFIX/pkgs"
+        unset PYTHONHOME PYTHONPATH R_HOME
+        mm="$MAMBA_ROOT_PREFIX/micromamba"
+        hook=$("$mm" shell hook -s bash)
+        eval "$hook"
+        micromamba activate "$root/gs-env"
+        [[ $CONDA_PREFIX == "$root/gs-env" ]]
         export R_LIBS_USER="$root/gs-lib" ;;
     *) exit 2 ;;
 esac
@@ -76,7 +82,6 @@ case "$1" in
         ;;
     full)
         mkdir gs-lib
-        conda list --explicit > gs-environment.txt
         R CMD INSTALL --library="$root/gs-lib" GENESPACE
         Rscript --vanilla "$v/full.R" "$root" "$2" "${SLURM_CPUS_PER_TASK:?}"
         python3 "$v/replay.py" --audit "$root/full"

@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
-# Optional end-to-end run. Uses an isolated prefix, including OrthoFinder.
+# Optional end-to-end run. Use the original panel and an isolated Micromamba environment.
 set -eo pipefail
 umask 077
 [[ $# == 2 ]] || { echo "Usage: submit_full.sh RUN_DIR PER_GENOME_DIR"; exit 2; }
+scripts=$(cd "$(dirname "$0")" && pwd -P)
 input=$(realpath -e "$2")
-cd "$1"
-[[ ! -e full && ! -e full.job && -s audit.json && -x check/rust && -x check/control ]]
+cd -P "$1"
 root=$PWD
-while read -r code; do
+[[ ! -e full && ! -e full.job ]] || { echo "A full run already exists in $root" >&2; exit 1; }
+[[ -s audit.json && -x check/rust && -x check/control && -x check/upstream ]]
+command -v sbatch >/dev/null
+python3 - <<'PY'
+import json
+with open("audit.json") as f:
+    audit = json.load(f)
+if audit["expected"] != 66 or audit["passed"] != 66 or audit["failures"]:
+    raise SystemExit("Full run requires a clean 66-comparison audit")
+PY
+mapfile -t codes < <(awk 'NR>1 {print $2; print $3}' panel/pairs.tsv | sort -u)
+[[ ${#codes[@]} == 12 ]]
+for code in "${codes[@]}"; do
     test -s "$input/$code.gff"
     test -s "$input/$code.protein.fa"
-done < <(awk 'NR>1 {print $2; print $3}' panel/pairs.tsv | sort -u)
-# Use the software and input manifest from the completed panel.
-module load bioinfo-cirad
-module load anaconda/python3.8
-python -c 'import json; d=json.load(open("audit.json")); assert d["expected"]==d["passed"]==66 and not d["failures"]'
-base=$(conda info --base)
-test -s "$base/etc/profile.d/conda.sh"
-printf 'source %q\n' "$base/etc/profile.d/conda.sh" > env.sh
-source env.sh
-export CONDA_PKGS_DIRS="$root/gs-pkgs"
-conda create --yes --prefix "$root/gs-env" --override-channels -c conda-forge -c bioconda \
-    --file "$root/repo/validation/v11/environment.txt"
-conda activate "$root/gs-env"
-command -v orthofinder
-command -v diamond
-command -v Rscript
-sbatch --parsable --partition=cpu-dedicated --account=dedicated-cpu@cirad-long \
+done
+# This launcher may come from a newer checkout than the frozen run directory.
+bash "$scripts/setup_full.sh" "$root"
+id=$(sbatch --parsable --partition=cpu-dedicated --account=dedicated-cpu@cirad-long \
     --job-name=mx11_full --output="logs/%x-%j.log" --cpus-per-task=16 --mem=256G \
-    --time=168:00:00 "$root/repo/validation/v11/worker.slurm" full "$input" | tee full.job
+    --time=168:00:00 "$scripts/worker.slurm" full "$input")
+printf '%s\n' "$id" | tee full.job

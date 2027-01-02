@@ -101,28 +101,23 @@ jobs:
           bash validation/v11/fetch.sh "$root"
           bash validation/v11/smoke.sh "$root"
           bash validation/v11/test_resume.sh "$root"
-      - name: Prepare isolated Linux environment manager
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[genespace]')
-        uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462
-        with:
-          init-shell: none
       - name: Run GENESPACE from synthetic peptides to pangenes
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[genespace]')
         run: |
           set -eo pipefail
           v="$PWD/validation/v11"
           root="$RUNNER_TEMP/gs-e2e"
-          mkdir -p "$root/gs-lib" "$root/repo/validation"
+          mkdir -p "$root/repo/validation"
           ln -s "$v" "$root/repo/validation/v11"
           ln -s "$RUNNER_TEMP/companions" "$root/check"
+          ln -s "$RUNNER_TEMP/gs-smoke/GENESPACE" "$root/GENESPACE"
           python3 "$v/miniature.py" "$root"
-          eval "$(micromamba shell hook -s bash)"
-          micromamba create -y -p "$root/gs-env" --override-channels -c conda-forge -c bioconda --file "$v/environment.txt"
-          micromamba activate "$root/gs-env"
-          export R_LIBS_USER="$root/gs-lib" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-          R CMD INSTALL --library="$root/gs-lib" "$RUNNER_TEMP/gs-smoke/GENESPACE"
-          Rscript --vanilla "$v/full.R" "$root" "$root/per_genome" 2
-          python3 "$v/replay.py" --audit "$root/full"
+          bash "$v/setup_full.sh" "$root"
+          # The hosted runner already has GCC. Use the real full job without Slurm.
+          module() { return 0; }
+          export -f module
+          export SLURM_SUBMIT_DIR="$root" SLURM_CPUS_PER_TASK=2
+          bash "$v/worker.slurm" full "$root/per_genome"
       - name: Save validation reports and build provenance
         if: always()
         uses: actions/upload-artifact@v4
